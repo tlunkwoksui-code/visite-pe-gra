@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src https://api.github.com; form-action 'none'; base-uri 'none'">
+<title>Visite PE GRA</title>
+<style>
+:root{--fond:#f4f3ee;--carte:#fff;--encre:#1e2a25;--doux:#5d6b64;--trait:#d9dcd3;--vert:#1f6b4a;--jaune:#fbc62b;--rouge:#a8321f;--rougef:#fbe9e5}
+@media(prefers-color-scheme:dark){:root{--fond:#141a17;--carte:#1e2622;--encre:#e9eee9;--doux:#a0ada6;--trait:#36413b;--vert:#6cc79c;--rouge:#ff9f8c;--rougef:#3a211c}}
+*{box-sizing:border-box}body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+[hidden]{display:none!important}
+header{border-bottom:4px solid var(--jaune);background:var(--carte);padding:14px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:1.2rem;margin:0;flex:1}h2{font-size:1.35rem;margin:0}h3{margin:0 0 10px;font-size:1.05rem}
+main{max-width:1060px;margin:0 auto;padding:18px}
+button,.btn{font:inherit;min-height:44px;padding:8px 14px;border:1px solid var(--trait);border-radius:8px;background:var(--carte);color:var(--encre);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.p{background:#1f6b4a;border-color:#1f6b4a;color:#fff;font-weight:600}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+input,textarea,select{font:inherit;width:100%;padding:10px;border:1px solid var(--trait);border-radius:8px;background:var(--fond);color:var(--encre)}
+textarea{min-height:150px;resize:vertical}label{display:block;margin:0 0 10px;font-size:.88rem;color:var(--doux)}label>*{color:var(--encre);font-size:1rem;margin-top:3px}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:14px}
+.c{display:flex;gap:12px;text-align:left;padding:10px;align-items:flex-start;width:100%}
+.c img,.tete img{border-radius:8px;object-fit:cover;background:var(--trait)}.c img{width:84px;height:84px;flex:none}.tete img{width:120px;height:120px}
+.c b,.c span{display:block}.c span{font-size:.9rem;color:var(--doux)}
+.tag{display:inline-block!important;font-size:.78rem!important;padding:1px 8px;border-radius:20px;border:1px solid var(--trait);margin:4px 4px 0 0}.tag.ok{border-color:var(--vert);color:var(--vert)}.tag.ko{border-color:var(--rouge);color:var(--rouge)}
+.bloc{background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:16px;margin-top:14px}
+.tete{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+dl{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;margin:0}dt{color:var(--doux)}dd{margin:0;overflow-wrap:anywhere}
+.ano{border-left:4px solid var(--trait);padding:8px 12px;margin:6px 0;display:flex;gap:10px;align-items:flex-start}.ano.erreur{border-color:var(--rouge);background:var(--rougef)}.ano.fait{opacity:.5;text-decoration:line-through}.ano input{width:20px;height:20px;flex:none}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ligne{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.pj{display:flex;gap:8px;align-items:center;border-top:1px solid var(--trait);padding:6px 0}.pj span{flex:1;overflow-wrap:anywhere}
+#etat{position:sticky;bottom:0;padding:10px 18px;background:#1e2a25;color:#fff;font-size:.9rem}#etat.ko{background:#a8321f}
+@media(max-width:760px){.deux{grid-template-columns:1fr}.ligne{grid-template-columns:1fr 1fr}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:8px}}
+@media print{header,.act,#etat,.nop{display:none!important}.bloc{break-inside:avoid;border:0;padding:0}}
+</style></head><body>
+<header><h1>Visite PE GRA</h1><button id="bMaj" hidden>Actualiser</button><button id="bExp" hidden>Sauvegarde JSON</button><button id="bOut" hidden>Se déconnecter</button></header>
+<main id="m"></main><div id="etat" role="status" hidden></div>
+<script>
+'use strict';
+const REPO='tlunkwoksui-code/visite-pe-gra-data',API='https://api.github.com/repos/'+REPO+'/contents/';
+const K='vpg_',$=s=>document.querySelector(s),M=$('#m');
+let tok=localStorage.getItem(K+'tok')||'',fiches={},shas={},photos={},cur=null;
+const ls=(k,v)=>v===undefined?JSON.parse(localStorage.getItem(K+k)||'null'):localStorage.setItem(K+k,JSON.stringify(v));
+// Création d'éléments sans innerHTML : aucune donnée n'est interprétée comme du HTML
+function h(t,a,...e){const n=document.createElement(t);for(const k in a||{}){const v=a[k];if(v===false||v==null)continue;if(k.startsWith('on'))n[k]=v;else if(k in n&&k!=='list')n[k]=v;else n.setAttribute(k,v)}n.append(...e.flat().filter(x=>x!=null&&x!==false));return n}
+function etat(t,ko){const e=$('#etat');e.textContent=t;e.className=ko?'ko':'';e.hidden=!t;clearTimeout(etat.t);if(t&&!ko)etat.t=setTimeout(()=>e.hidden=true,4000)}
+const chemin=p=>p.split('/').map(encodeURIComponent).join('/');
+async function api(p,o={}){
+ const r=await fetch(API+chemin(p),{...o,cache:'no-store',headers:{Authorization:'Bearer '+tok,Accept:o.accept||'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
+ if(!r.ok){const e=new Error(r.status===401?'Jeton refusé ou expiré':r.status===403||r.status===404?'Accès refusé : vérifier les droits du jeton':r.status===409||r.status===422?'conflit':'GitHub '+r.status);e.status=r.status;throw e}
+ return r}
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode(...u8.subarray(i,i+32768));return btoa(s)};
+const deb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function lireFiche(id){const j=await(await api('fiches/'+id+'.json')).json();return{sha:j.sha,d:JSON.parse(deb64(j.content))}}
+async function charger(){
+ etat('Chargement…');
+ try{const ids=await(await api('index.json',{accept:'application/vnd.github.raw+json'})).json();
+  await Promise.all(ids.map(async id=>{const f=await lireFiche(id);fiches[id]=f.d;shas[id]=f.sha}));
+  ls('cache',{fiches,shas});etat('Données à jour')}
+ catch(e){const c=ls('cache');if(e.status===401){tok='';localStorage.removeItem(K+'tok');return connexion(e.message)}
+  if(c&&!e.status){({fiches,shas}=c);etat('Hors connexion : dernières données connues. Les saisies restent en brouillon sur cet appareil.',1)}else return connexion(e.message)}
+ for(const id in fiches){const b=ls('br_'+id);if(b)fiches[id].brouillon=b}
+ $('#bMaj').hidden=$('#bExp').hidden=$('#bOut').hidden=false;liste()}
+async function photo(id,img){try{if(!photos[id])photos[id]=URL.createObjectURL(await(await api('photos/'+id+'.jpg',{accept:'application/vnd.github.raw+json'})).blob());img.src=photos[id]}catch(e){}}
+// Seules les modifications faites par « modif » sont appliquées sur la version la plus récente
+async function enreg(id,modif,msg){
+ for(let i=0;i<3;i++){const f=await lireFiche(id);delete f.d.brouillon;modif(f.d);
+  try{const r=await(await api('fiches/'+id+'.json',{method:'PUT',body:JSON.stringify({message:msg+' '+id,sha:f.sha,content:b64(new TextEncoder().encode(JSON.stringify(f.d,null,1)))})})).json();
+   fiches[id]=f.d;shas[id]=r.content.sha;const b=ls('br_'+id);if(b)f.d.brouillon=b;ls('cache',{fiches,shas});return}
+  catch(e){if(e.message!=='conflit'||i===2)throw e}}}
+async function essai(btn,fn){btn.disabled=true;etat('Enregistrement…');try{await fn();etat('Enregistré en ligne');return true}catch(e){etat('Non enregistré en ligne : '+(e.status?e.message:'pas de réseau')+'. Rien n’est perdu, réessayer.',1);return false}finally{btn.disabled=false}}
+function connexion(err){
+ $('#bMaj').hidden=$('#bExp').hidden=$('#bOut').hidden=true;
+ const i=h('input',{type:'password',autocomplete:'off',placeholder:'github_pat_…'});
+ const f=h('form',{className:'bloc',onsubmit:e=>{e.preventDefault();tok=i.value.trim();if(!tok)return;localStorage.setItem(K+'tok',tok);charger()}},
+  h('h2',{},'Connexion'),h('p',{},'Les fiches sont dans un dépôt GitHub privé. Saisir le jeton d’accès : il reste uniquement sur cet appareil.'),
+  err&&h('p',{className:'ano erreur'},err),h('label',{},'Jeton GitHub',i),h('button',{className:'p'},'Ouvrir'),
+  h('details',{style:'margin-top:16px'},h('summary',{},'Créer le jeton (une seule fois)'),h('ol',{},
+   h('li',{},'Ouvrir ',h('a',{href:'https://github.com/settings/personal-access-tokens/new',target:'_blank',rel:'noopener'},'GitHub › nouveau jeton « fine-grained »'),'.'),
+   h('li',{},'Nom : visite-pe-gra. Expiration : après le 05/02/2027.'),
+   h('li',{},'Repository access : Only select repositories › visite-pe-gra-data.'),
+   h('li',{},'Permissions › Repository › Contents : Read and write.'),
+   h('li',{},'Generate token, copier, coller ici.'))));
+ M.replaceChildren(f);i.focus()}
+const tl=t=>'tel:'+t.replace(/[^\d+]/g,'');const sur=u=>/^https:\/\//.test(u)?u:'#';
+let filtre='';
+function liste(){cur=null;scrollTo(0,0);
+ const g=h('div',{className:'grille'}),q=h('input',{type:'search',value:filtre,placeholder:'Nom, entreprise, ville…','aria-label':'Rechercher',oninput:()=>{filtre=q.value;dessin()}});
+ const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+ function dessin(){g.replaceChildren(...Object.keys(fiches).sort().filter(id=>{const f=fiches[id];return norm([f.nom,f.prenom,f.entreprise,f.adresse,f.tuteur].join(' ')).includes(norm(filtre))}).map(id=>{const f=fiches[id],im=h('img',{alt:''});photo(id,im);const n=f.anomalies.filter(a=>a.niveau==='erreur'&&!a.regle).length;
+  return h('button',{className:'c',onclick:()=>fiche(id)},im,h('div',{},h('b',{},f.nom+' '+f.prenom),h('span',{},f.entreprise),h('span',{},f.adresse.split(',').pop().trim()),
+   ...['v1','v2'].map((v,i)=>h('span',{className:'tag'+(f[v].statut==='faite'?' ok':'')},'V'+(i+1)+' : '+f[v].statut)),n>0&&h('span',{className:'tag ko'},n+' à vérifier'),f.brouillon&&h('span',{className:'tag ko'},'brouillon')))}))}
+ dessin();const tot=v=>Object.values(fiches).filter(f=>f[v].statut==='faite').length,n=Object.keys(fiches).length;
+ M.replaceChildren(h('p',{},`${n} stagiaires. Visite 1 : ${tot('v1')}/${n} faites. Visite 2 : ${tot('v2')}/${n} faites.`),q,g)}
+function fiche(id){cur=id;scrollTo(0,0);const f=fiches[id],im=h('img',{alt:'Photo de '+f.prenom+' '+f.nom});photo(id,im);
+ const lien=(t,u)=>h('a',{className:'btn',href:u,target:u.startsWith('https')?'_blank':'',rel:'noopener'},t);
+ const bEd=h('button',{className:'nop',onclick:()=>editer(id)},'Modifier les coordonnées');
+ M.replaceChildren(h('div',{className:'act'},h('button',{onclick:liste},'← Tous les stagiaires'),h('button',{onclick:()=>print()},'Imprimer / PDF')),
+ h('section',{className:'bloc tete'},im,h('div',{},h('h2',{},f.civ+' '+f.nom+' '+f.prenom),h('div',{},f.code),h('div',{className:'act'},f.tel&&lien('📞 '+f.tel,tl(f.tel)),f.email&&lien('✉️ '+f.email,'mailto:'+f.email)))),
+ h('section',{className:'bloc'},h('h3',{},'Entreprise'),h('dl',{},...[['Entreprise',f.entreprise],['Tuteur / tutrice',f.tuteur],['Adresse',f.adresse],['Code portail',f.portail||'néant'],['Période',f.periode],['Convention du',f.csDate],['Réponse au mail',f.mailDate||'aucune']].flatMap(([a,b])=>[h('dt',{},a),h('dd',{},b)])),
+  h('div',{className:'act'},f.telEnt.map(t=>lien('📞 '+t,tl(t))),f.liens.map(l=>lien('📍 '+l.label,sur(l.url)))),h('div',{className:'act'},bEd)),
+ f.anomalies.length&&h('section',{className:'bloc nop'},h('h3',{},'Points à vérifier (cocher une fois réglé)'),f.anomalies.map(a=>{const d=h('label',{className:'ano '+a.niveau+(a.regle?' fait':'')});const c=h('input',{type:'checkbox',checked:a.regle,onchange:async()=>{const v=c.checked;if(await essai(c,()=>enreg(id,x=>{const t=x.anomalies.find(y=>y.texte===a.texte);if(t)t.regle=v},'Vérification'))){a.regle=v;d.classList.toggle('fait',v)}else c.checked=!v}});d.append(c,h('span',{},a.texte));return d})),
+ h('div',{className:'deux'},visite(id,'v1','Visite 1'),visite(id,'v2','Visite 2')))}
+function visite(id,v,titre){const b=(ls('br_'+id)||{})[v],o={...fiches[id][v],...b};
+ const C={date:h('input',{type:'date',value:o.date}),heure:h('input',{type:'time',value:o.heure}),statut:h('select',{},...['à planifier','planifiée','faite','annulée'].map(s=>h('option',{selected:s===o.statut},s))),presents:h('input',{value:o.presents}),cr:h('textarea',{value:o.cr})};
+ const val=()=>Object.fromEntries(Object.entries(C).map(([k,e])=>[k,e.value]));
+ const note=h('small',{},b?'Brouillon non enregistré en ligne':'');
+ for(const e of Object.values(C))e.oninput=()=>{const x=ls('br_'+id)||{};x[v]=val();ls('br_'+id,x);fiches[id].brouillon=x;note.textContent='Brouillon non enregistré en ligne'};
+ const ok=h('button',{className:'p',onclick:()=>essai(ok,async()=>{const env=val();await enreg(id,x=>Object.assign(x[v],env),titre);
+   if(JSON.stringify(env)===JSON.stringify(val())){const x=ls('br_'+id)||{};delete x[v];if(Object.keys(x).length){ls('br_'+id,x);fiches[id].brouillon=x}else{localStorage.removeItem(K+'br_'+id);delete fiches[id].brouillon}note.textContent=''}})},'Enregistrer');
+ const L=h('div');const pjs=()=>L.replaceChildren(...fiches[id][v].pj.map(p=>{const bo=h('button',{onclick:()=>ouvrir(p,bo)},'Ouvrir'),bs=h('button',{onclick:()=>retirer(p,bs)},'Supprimer');return h('div',{className:'pj'},h('span',{},p.nom+' ('+Math.max(1,Math.round(p.taille/1024))+' Ko)'),h('span',{className:'nop',style:'flex:none;display:flex;gap:6px'},bo,bs))}));
+ async function ouvrir(p,bt){bt.disabled=true;try{const r=await api(p.chemin,{accept:'application/vnd.github.raw+json'});const u=URL.createObjectURL(await r.blob());h('a',{href:u,download:p.nom}).click();setTimeout(()=>URL.revokeObjectURL(u),60000);etat('Téléchargé : '+p.nom)}catch(e){etat('Ouverture impossible : '+e.message,1)}bt.disabled=false}
+ async function retirer(p,bt){if(!confirm('Supprimer « '+p.nom+' » ?'))return;await essai(bt,async()=>{await enreg(id,x=>x[v].pj=x[v].pj.filter(y=>y.chemin!==p.chemin),'PJ retirée');pjs();try{const j=await(await api(p.chemin)).json();await api(p.chemin,{method:'DELETE',body:JSON.stringify({message:'PJ supprimée '+id,sha:j.sha})})}catch(e){if(e.status!==404)throw e}})}
+ const inp=h('input',{type:'file',multiple:true,hidden:true,onchange:()=>ajout([...inp.files])}),bA=h('button',{onclick:()=>inp.click()},'Joindre des fichiers');
+ async function ajout(fs){inp.value='';for(const x of fs){if(x.size>20*1048576){etat(x.name+' dépasse 20 Mo',1);return}
+  if(!await essai(bA,async()=>{const c='pj/'+id+'/'+v+'/'+Date.now()+'_'+x.name.normalize('NFD').replace(/[^\w.-]+/g,'_');const u=new Uint8Array(await x.arrayBuffer());await api(c,{method:'PUT',body:JSON.stringify({message:'PJ '+id,content:b64(u)})});await enreg(id,y=>y[v].pj.push({nom:x.name,chemin:c,taille:x.size}),'PJ')}))return;pjs()}}
+ pjs();
+ return h('section',{className:'bloc'},h('h3',{},titre),h('div',{className:'ligne'},h('label',{},'Date',C.date),h('label',{},'Heure',C.heure),h('label',{},'Statut',C.statut)),h('label',{},'Personnes rencontrées',C.presents),h('label',{},'Compte rendu',C.cr),h('div',{className:'act'},ok,bA,inp),note,h('h3',{style:'margin-top:14px'},'Pièces jointes'),L)}
+function editer(id){const f=fiches[id],ch=[['tel','Tél. stagiaire'],['email','Courriel'],['entreprise','Entreprise'],['tuteur','Tuteur / tutrice'],['adresse','Adresse'],['portail','Code portail']];
+ const E={};const I=ch.map(([k,t])=>h('label',{},t,E[k]=h('input',{value:f[k]})));
+ const te=h('textarea',{value:f.telEnt.join('\n'),style:'min-height:70px'}),li=h('textarea',{value:f.liens.map(l=>l.label+' | '+l.url).join('\n')});
+ const ok=h('button',{className:'p',onclick:async()=>{const liens=li.value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const i=s.lastIndexOf('|');return{label:i<0?'Google Maps':s.slice(0,i).trim(),url:s.slice(i+1).trim()}});
+  if(liens.some(l=>!/^https:\/\//.test(l.url)))return etat('Chaque lien doit commencer par https://',1);
+  if(await essai(ok,()=>enreg(id,x=>{for(const[k]of ch)x[k]=E[k].value.trim();x.telEnt=te.value.split('\n').map(s=>s.trim()).filter(Boolean);x.liens=liens},'Coordonnées')))fiche(id)}},'Enregistrer');
+ M.replaceChildren(h('section',{className:'bloc'},h('h2',{},f.nom+' '+f.prenom),...I,h('label',{},'Tél. entreprise (un par ligne)',te),h('label',{},'Liens cartes (libellé | https://…, un par ligne)',li),h('div',{className:'act'},ok,h('button',{onclick:()=>fiche(id)},'Annuler'))))}
+$('#bMaj').onclick=charger;
+$('#bExp').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(fiches,null,1)],{type:'application/json'}));h('a',{href:u,download:'visite-pe-gra_'+new Date().toISOString().slice(0,10)+'.json'}).click()};
+$('#bOut').onclick=()=>{if(!confirm('Effacer le jeton, le cache et les brouillons de cet appareil ?'))return;Object.keys(localStorage).filter(k=>k.startsWith(K)).forEach(k=>localStorage.removeItem(k));location.reload()};
+tok?charger():connexion();
+</script></body></html>
