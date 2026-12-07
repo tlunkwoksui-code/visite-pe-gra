@@ -178,6 +178,7 @@ function visite(id,v,titre){const b=(ls('br_'+id)||{})[v],o={...fiches[id][v],..
  const note=h('small',{},b?'Brouillon non enregistré en ligne':'');
  const saisie=()=>{const x=ls('br_'+id)||{};x[v]=val();ls('br_'+id,x);fiches[id].brouillon=x;note.textContent='Brouillon non enregistré en ligne'};
  for(const e of Object.values(C))e.oninput=saisie;
+ const bO=h('button',{type:'button',onclick:()=>versOutlook(id,v,titre,val())},pic('cal'),'Ajouter à Outlook');
  const ok=h('button',{className:'p',onclick:()=>essai(ok,async()=>{const env=val();await enreg(id,x=>Object.assign(x[v],env),titre);
    if(JSON.stringify(env)===JSON.stringify(val())){const x=ls('br_'+id)||{};delete x[v];if(Object.keys(x).length){ls('br_'+id,x);fiches[id].brouillon=x}else{localStorage.removeItem(K+'br_'+id);delete fiches[id].brouillon}note.textContent=''}})},'Enregistrer');
  const L=h('div');const pjs=()=>L.replaceChildren(...fiches[id][v].pj.filter(p=>!p.audio).map(p=>{const bo=h('button',{onclick:()=>ouvrir(p,bo)},'Ouvrir'),bs=h('button',{onclick:()=>retirer(p,bs)},'Supprimer');return h('div',{className:'pj'},h('span',{},p.nom+' ('+Math.max(1,Math.round(p.taille/1024))+' Ko)'),h('span',{className:'nop',style:'flex:none;display:flex;gap:6px'},bo,bs))}));
@@ -232,7 +233,7 @@ function visite(id,v,titre){const b=(ls('br_'+id)||{})[v],o={...fiches[id][v],..
  pjs();sons();bA.prepend(pic('trombone'));
  sec.append(h('h3',{},titre,tg),radios,h('div',{className:'ligne'},h('label',{},'Date',C.date),h('label',{},'Heure',C.heure)),h('label',{},'Personnes rencontrées',C.presents),h('label',{style:'margin-bottom:8px'},'Compte rendu',C.cr),
   h('div',{className:'micro'},h('div',{className:'act'},bRec,bDic),info,h('p',{},SR?'Note audio : le son est gardé dans votre dépôt privé. Dicter : le texte s’écrit dans le compte rendu ; la voix passe par le service du navigateur (Google sur Chrome).':'Le son est gardé dans votre dépôt privé.'),A),
-  h('div',{className:'act'},ok,bA,inp),note,h('h4',{},'Pièces jointes'),L);return sec}
+  h('div',{className:'act'},ok,bO,bA,inp),note,h('h4',{},'Pièces jointes'),L);return sec}
 // Liens utiles : RDV entre stagiaires (lien gardé dans le dépôt privé) et calendrier Outlook
 function agenda(){const web='https://outlook.office.com/calendar/view/week';
  if(!/Android|iPhone|iPad/i.test(navigator.userAgent))return open(web,'_blank','noopener');
@@ -242,6 +243,16 @@ function agenda(){const web='https://outlook.office.com/calendar/view/week';
 function liensUtiles(){return h('div',{className:'act',style:'margin:0 0 14px'},
  conf.rdvDoc&&/^https:\/\//.test(conf.rdvDoc)&&h('a',{className:'btn',href:conf.rdvDoc,target:'_blank',rel:'noopener'},pic('texte'),'RDV entre stagiaires'),
  h('button',{onclick:agenda},pic('cal'),'Agenda Outlook'))}
+// Ajout d'une visite dans l'agenda Outlook : formulaire « Nouvel événement » pré-rempli (heure de La Réunion)
+function versOutlook(id,v,titre,o){const f=fiches[id];
+ if(!o.date)return etat('Indiquer d’abord la date de la visite.',1);
+ const z=n=>String(n).padStart(2,'0'),fin=h=>{const[a,b]=h.split(':').map(Number),m=a*60+b+60;return z(Math.min(23,Math.floor(m/60)))+':'+z(m>=1440?59:m%60)};
+ const p=new URLSearchParams({path:'/calendar/action/compose',rru:'addevent',subject:titre+' PE – '+qui(f)+' ('+f.entreprise+')',location:f.adresse,
+  body:['Stagiaire : '+qui(f)+(f.tel?' – '+f.tel:''),'Entreprise : '+f.entreprise,'Tuteur / tutrice : '+f.tuteur,f.telEnt&&f.telEnt.length?'Tél. entreprise : '+f.telEnt.join(' / '):'','Adresse : '+f.adresse,...(f.liens||[]).map(l=>l.label+' : '+l.url)].filter(Boolean).join('\n')});
+ if(o.heure){p.set('startdt',o.date+'T'+o.heure+':00+04:00');p.set('enddt',o.date+'T'+fin(o.heure)+':00+04:00')}
+ else{p.set('startdt',o.date);p.set('enddt',o.date);p.set('allday','true')}
+ open('https://outlook.office.com/calendar/deeplink/compose?'+p.toString().replace(/\+/g,'%20'),'_blank','noopener');
+ etat('Vérifier puis enregistrer l’événement dans Outlook.')}
 // Export texte à coller dans un mail
 const jour=d=>d?d.split('-').reverse().join('/'):'',horo=d=>{const x=new Date(d);return x.toLocaleDateString('fr-FR')+' à '+x.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}).replace(':','H')};
 const qui=f=>f.nom+' '+f.prenom,quiR3=f=>f.nom.replace(/\s*\(\s*[ée]p(ouse|\.)[^)]*\)/i,'').trim()+' '+f.prenom,vis=(f,v,i)=>{const o=f[v];return'V'+(i+1)+' '+o.statut+(o.date?(o.statut==='faite'?' le ':' pour le ')+jour(o.date)+(o.heure?' à '+hh(o.heure):''):'')};
