@@ -55,6 +55,7 @@ dl{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;margin:0}dt{color:v
 .micro{background:var(--fond);border-radius:10px;padding:12px;margin:0 0 12px}.micro .act{margin:0}.micro .act button{flex:1 1 150px}.micro p{margin:8px 0 0;font-size:.85rem;color:var(--doux)}.micro .ec{color:var(--marine);font-weight:600}
 .point{width:12px;height:12px;border-radius:50%;background:#d3152f;animation:b 1s infinite alternate;flex:none}@keyframes b{to{opacity:.25}}@media(prefers-reduced-motion:reduce){.point{animation:none}}
 .opts{display:flex;gap:8px 18px;flex-wrap:wrap;margin:0 0 12px}.opts label{display:flex;gap:8px;align-items:center;margin:0;color:var(--encre);font-weight:600;min-height:44px}.opts input{width:22px;height:22px;min-height:0;margin:0;accent-color:#00a873}#txt{min-height:52vh;font:14px/1.5 Consolas,ui-monospace,monospace;white-space:pre-wrap}
+.heure{display:grid;grid-template-columns:1fr 1fr;gap:4px}.heure select{padding:10px 2px 10px 6px}
 .r3j{display:flex;gap:14px;align-items:center;margin:14px 0 0;padding:14px 16px;border-radius:14px;border:2px dashed #9e9d9b;background:#fff;cursor:pointer;color:var(--encre);font-size:1rem}.r3j.ok{border:2px solid var(--vert);background:var(--vertf)}.r3j input{width:30px;height:30px;min-height:0;flex:none;margin:0;accent-color:#00a873}.r3j b{display:block;font-weight:800}.r3j small{color:var(--doux)}
 h4{margin:16px 0 4px;font-size:1rem}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 #etat{position:sticky;bottom:0;z-index:6;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--marine);color:#fff;border-top:3px solid var(--vert)}#etat.ko{background:var(--jaune);color:var(--marine);border-color:var(--marine);font-weight:600}
@@ -86,6 +87,14 @@ const duree=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
 let capture=null; // enregistrement ou dictée en cours : {stop}
 function stopCapture(){const c=capture;capture=null;if(c)c.stop()}
 addEventListener('beforeunload',e=>{if(capture)e.preventDefault()});
+// Heures au format 24 h « 14H00 » (le champ natif suit le réglage 12 h du téléphone)
+const hh=x=>x?x.replace(':','H'):'';
+function champHeure(val){const[H,Mi]=(val||':').split(':'),z=n=>String(n).padStart(2,'0');
+ const sh=h('select',{'aria-label':'Heure'},h('option',{value:''},'--H'),[...Array(24)].map((_,i)=>h('option',{value:z(i),selected:z(i)===H},z(i)+'H')));
+ const mins=[...Array(12)].map((_,i)=>z(i*5));if(Mi&&!mins.includes(Mi))mins.push(Mi),mins.sort();
+ const sm=h('select',{'aria-label':'Minutes'},mins.map(m=>h('option',{value:m,selected:m===(Mi||'00')},m)));
+ const d=h('div',{className:'heure'},sh,sm);
+ Object.defineProperty(d,'value',{get:()=>sh.value?sh.value+':'+sm.value:''});return d}
 function etat(t,ko){const e=$('#etat');e.textContent=t;e.className=ko?'ko':'';e.hidden=!t;clearTimeout(etat.t);if(t&&!ko)etat.t=setTimeout(()=>e.hidden=true,4000)}
 const chemin=p=>p.split('/').map(encodeURIComponent).join('/');
 async function api(p,o={}){
@@ -145,7 +154,7 @@ function liste(){stopCapture();cur=null;scrollTo(0,0);
 // R3J : règle des 3 jours, le stagiaire a prévenu du démarrage de son stage
 function r3jBloc(id){const f=fiches[id],o=f.r3j||{},quand=h('small',{});
  const lab=h('label',{className:'r3j'+(o.ok?' ok':'')});
- const montre=x=>{lab.classList.toggle('ok',!!x.ok);quand.textContent=x.ok&&x.date?'Coché le '+new Date(x.date).toLocaleDateString('fr-FR')+' à '+new Date(x.date).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'À cocher quand le stagiaire a prévenu qu’il a démarré son stage'};
+ const montre=x=>{lab.classList.toggle('ok',!!x.ok);quand.textContent=x.ok&&x.date?'Coché le '+new Date(x.date).toLocaleDateString('fr-FR')+' à '+new Date(x.date).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}).replace(':','H'):'À cocher quand le stagiaire a prévenu qu’il a démarré son stage'};
  const c=h('input',{type:'checkbox',checked:!!o.ok,onchange:async()=>{const v={ok:c.checked,date:c.checked?new Date().toISOString():''};
   if(await essai(c,()=>enreg(id,x=>{x.r3j=v},'R3J')))montre(v);else c.checked=!v.ok}});
  montre(o);lab.append(c,h('span',{},h('b',{},'R3J · Règle des 3 jours'),'A prévenu du démarrage de son stage',h('br'),quand));return lab}
@@ -160,7 +169,7 @@ function fiche(id){stopCapture();cur=id;scrollTo(0,0);const f=fiches[id],im=h('i
  f.anomalies.length&&h('section',{className:'bloc nop'},h('h3',{},'Points à vérifier (cocher une fois réglé)'),f.anomalies.map(a=>{const d=h('label',{className:'ano '+a.niveau+(a.regle?' fait':'')});const c=h('input',{type:'checkbox',checked:a.regle,onchange:async()=>{const v=c.checked;if(await essai(c,()=>enreg(id,x=>{const t=x.anomalies.find(y=>y.texte===a.texte);if(t)t.regle=v},'Vérification'))){a.regle=v;d.classList.toggle('fait',v)}else c.checked=!v}});d.append(c,h('span',{},a.texte));return d})),
  h('div',{className:'deux'},visite(id,'v1','Visite 1'),visite(id,'v2','Visite 2')))}
 function visite(id,v,titre){const b=(ls('br_'+id)||{})[v],o={...fiches[id][v],...b};
- const C={date:h('input',{type:'date',value:o.date}),heure:h('input',{type:'time',value:o.heure}),statut:null,presents:h('input',{value:o.presents}),cr:h('textarea',{value:o.cr})};
+ const C={date:h('input',{type:'date',value:o.date}),heure:champHeure(o.heure),statut:null,presents:h('input',{value:o.presents}),cr:h('textarea',{value:o.cr})};
  let statut=ST[o.statut]?o.statut:'à planifier';delete C.statut;
  const val=()=>({statut,...Object.fromEntries(Object.entries(C).map(([k,e])=>[k,e.value]))});
  const sec=h('section',{id:v}),tg=h('span',{});const peint=()=>{sec.className='bloc vis '+ST[statut][0];tg.replaceChildren(tag(statut))};
@@ -181,7 +190,7 @@ function visite(id,v,titre){const b=(ls('br_'+id)||{})[v],o={...fiches[id][v],..
  const bRec=h('button',{className:'rec',type:'button'}),bDic=h('button',{type:'button'});
  const repos=()=>{bRec.replaceChildren(pic('micro'),'Note audio');bDic.replaceChildren(pic('texte'),'Dicter le texte');bRec.disabled=bDic.disabled=false;info.hidden=true};repos();
  const dit=t=>{info.hidden=false;info.textContent=t};
- const titreSon=(d,n)=>{const x=new Date(d);return'Note du '+x.toLocaleDateString('fr-FR')+' '+x.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' ('+duree(n||0)+')'};
+ const titreSon=(d,n)=>{const x=new Date(d);return'Note du '+x.toLocaleDateString('fr-FR')+' '+x.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}).replace(':','H')+' ('+duree(n||0)+')'};
  async function sons(){let att=[];try{att=(await audAll()).filter(x=>x.id===id&&x.v===v)}catch(e){}
   const enLigne=fiches[id][v].pj.filter(p=>p.audio);
   A.replaceChildren(...att.filter(x=>!(capture&&capture.k===x.k)).map(x=>{const au=h('audio',{controls:true,src:URL.createObjectURL(x.blob)});
@@ -224,8 +233,8 @@ function visite(id,v,titre){const b=(ls('br_'+id)||{})[v],o={...fiches[id][v],..
   h('div',{className:'micro'},h('div',{className:'act'},bRec,bDic),info,h('p',{},SR?'Note audio : le son est gardé dans votre dépôt privé. Dicter : le texte s’écrit dans le compte rendu ; la voix passe par le service du navigateur (Google sur Chrome).':'Le son est gardé dans votre dépôt privé.'),A),
   h('div',{className:'act'},ok,bA,inp),note,h('h4',{},'Pièces jointes'),L);return sec}
 // Export texte à coller dans un mail
-const jour=d=>d?d.split('-').reverse().join('/'):'',horo=d=>{const x=new Date(d);return x.toLocaleDateString('fr-FR')+' à '+x.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
-const qui=f=>f.nom+' '+f.prenom,quiR3=f=>f.nom.replace(/\s*\(\s*[ée]p(ouse|\.)[^)]*\)/i,'').trim()+' '+f.prenom,vis=(f,v,i)=>{const o=f[v];return'V'+(i+1)+' '+o.statut+(o.date?(o.statut==='faite'?' le ':' pour le ')+jour(o.date)+(o.heure?' à '+o.heure:''):'')};
+const jour=d=>d?d.split('-').reverse().join('/'):'',horo=d=>{const x=new Date(d);return x.toLocaleDateString('fr-FR')+' à '+x.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}).replace(':','H')};
+const qui=f=>f.nom+' '+f.prenom,quiR3=f=>f.nom.replace(/\s*\(\s*[ée]p(ouse|\.)[^)]*\)/i,'').trim()+' '+f.prenom,vis=(f,v,i)=>{const o=f[v];return'V'+(i+1)+' '+o.statut+(o.date?(o.statut==='faite'?' le ':' pour le ')+jour(o.date)+(o.heure?' à '+hh(o.heure):''):'')};
 function texteFiche(f,cr){const L=[qui(f)+' ('+f.code+')','Entreprise : '+f.entreprise,'Tuteur / tutrice : '+f.tuteur,'Adresse : '+f.adresse,'Période : '+f.periode];
  if(f.telEnt&&f.telEnt.length)L.push('Tél. entreprise : '+f.telEnt.join(' / '));if(f.tel)L.push('Tél. stagiaire : '+f.tel);
  L.push('R3J : '+(f.r3j&&f.r3j.ok?'a prévenu'+(f.r3j.date?' le '+horo(f.r3j.date):''):'pas encore prévenu'));
