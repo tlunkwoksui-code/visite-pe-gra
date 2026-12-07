@@ -58,13 +58,17 @@ dl{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;margin:0}dt{color:v
 .opts{display:flex;gap:8px 18px;flex-wrap:wrap;margin:0 0 12px}.opts label{display:flex;gap:8px;align-items:center;margin:0;color:var(--encre);font-weight:600;min-height:44px}.opts input{width:22px;height:22px;min-height:0;margin:0;accent-color:#00a873}#txt{min-height:52vh;font:14px/1.5 Consolas,ui-monospace,monospace;white-space:pre-wrap}
 .heure{display:grid;grid-template-columns:1fr 1fr;gap:4px}.heure select{padding:10px 2px 10px 6px}
 .conf{display:flex;gap:10px;align-items:center;margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--jaunef);color:var(--encre);font-weight:600;cursor:pointer}.conf.ok{background:var(--marine);color:#fff}.conf input{width:24px;height:24px;min-height:0;margin:0;flex:none;accent-color:#00a873}
-.calnav{display:flex;gap:8px;align-items:center;margin:0 0 12px}.calnav h2{flex:1;text-align:center;text-transform:capitalize}
+.calnav{display:flex;gap:8px;align-items:center;margin:0 0 12px}.calnav h2{flex:1;text-align:center}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal .js{font-size:.8rem;font-weight:700;color:var(--doux);text-align:center;padding:2px}
 .cal .j{background:#fff;border:1px solid var(--trait);border-radius:8px;min-height:100px;padding:4px;min-width:0}.cal .j.hors{background:transparent;border-style:dashed}.cal .j.we{background:#f9f9fb}.cal .j.auj{border:2px solid var(--marine)}.cal .n{font-size:.8rem;font-weight:700;color:var(--doux)}
 .ev{display:flex;gap:4px;align-items:center;justify-content:flex-start;width:100%;min-height:0;padding:3px 5px;margin-top:3px;border-radius:6px;border:1.5px solid;font-size:.74rem;font-weight:700;text-align:left;line-height:1.2;overflow:hidden}.ev span{overflow:hidden;overflow-wrap:anywhere}.cal .ev{align-items:flex-start}.ev svg{font-size:.9rem}
 .k-conf{background:var(--marine);border-color:var(--marine);color:#fff}.k-conf svg{color:var(--vert)}.k-nonconf{background:var(--jaunef);border-style:dashed;border-color:#b98a00;color:var(--marine)}.k-faite{background:var(--vert);border-color:var(--vert);color:var(--marine)}.k-annulee{background:#ececef;border-color:#c9c9cf;color:var(--gris);text-decoration:line-through}
+.sem{display:grid;gap:0 4px;align-items:start}.sj{text-align:center;font-size:.85rem;color:var(--doux);text-transform:capitalize;padding:4px 0 6px}.sj b{display:block;font-size:1.2rem;color:var(--encre)}.sj.auj b{background:var(--marine);color:#fff;border-radius:50%;width:34px;height:34px;line-height:34px;margin:2px auto 0}
+.sh{font-size:.72rem;color:var(--doux);text-align:right;padding:6px 4px 0 0}.sjour{min-height:34px;border-bottom:2px solid var(--trait);padding:2px 0 4px}
+.sheures{position:relative}.sheures div{position:absolute;right:6px;transform:translateY(-50%);font-size:.75rem;color:var(--doux)}.sheures div:first-child{transform:none}
+.scol{position:relative;border-left:1px solid var(--trait);background-image:linear-gradient(var(--trait) 1px,transparent 1px)}.scol.we{background-color:#f9f9fb}.scol .ev{font-size:.72rem}.scol .ev svg{display:none}.scol .ev span{overflow-wrap:normal}
 .agenda{display:none}.agenda h4{margin:14px 0 6px;text-transform:capitalize}.agenda .ev{font-size:.95rem;padding:10px 12px;min-height:46px}.agenda .ev span{white-space:normal}
-@media(max-width:760px){.cal,.calj{display:none}.agenda{display:block}}
+@media(max-width:760px){.sem{display:none}.agenda{display:block}}
 .r3j{display:flex;gap:14px;align-items:center;margin:14px 0 0;padding:14px 16px;border-radius:14px;border:2px dashed #9e9d9b;background:#fff;cursor:pointer;color:var(--encre);font-size:1rem}.r3j.ok{border:2px solid var(--vert);background:var(--vertf)}.r3j input{width:30px;height:30px;min-height:0;flex:none;margin:0;accent-color:#00a873}.r3j b{display:block;font-weight:800}.r3j small{color:var(--doux)}
 h4{margin:16px 0 4px;font-size:1rem}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 #etat{position:sticky;bottom:0;z-index:6;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--marine);color:#fff;border-top:3px solid var(--vert)}#etat.ko{background:var(--jaune);color:var(--marine);border-color:var(--marine);font-weight:600}
@@ -256,34 +260,46 @@ function visite(id,v,titre){const b=(ls('br_'+id)||{})[v],o={...fiches[id][v],..
   h('div',{className:'micro'},h('div',{className:'act'},bRec,bDic),info,h('p',{},SR?'Note audio : le son est gardé dans votre dépôt privé. Dicter : le texte s’écrit dans le compte rendu ; la voix passe par le service du navigateur (Google sur Chrome).':'Le son est gardé dans votre dépôt privé.'),A),
   h('div',{className:'act'},ok,bO,bA,inp),autres,note,h('h4',{},'Pièces jointes'),L);return sec}
 // Tableau de bord : calendrier des visites (mois sur ordinateur, liste par jour sur téléphone)
-let calM=null;
-function calendrier(m){stopCapture();cur=null;scrollTo(0,0);
- const z=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());
+let calS=null; // lundi de la semaine affichée (AAAA-MM-JJ)
+function calendrier(lundi){stopCapture();cur=null;scrollTo(0,0);
+ const z=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()),lun=d=>{const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
  const E=[];for(const id of Object.keys(fiches).sort())['v1','v2'].forEach((v,i)=>{const o=fiches[id][v];E.push({id,v,n:i+1,o,k:etatV(o),f:fiches[id]})});
- const dates=E.filter(e=>e.o.date).map(e=>e.o.date).sort(),auj=new Date();
- if(m)calM=m;if(!calM){const p=dates.find(d=>d>=iso(auj))||dates[dates.length-1];calM=p?p.slice(0,7):iso(auj).slice(0,7)}
- const[Y,Mo]=calM.split('-').map(Number),d1=new Date(Y,Mo-1,1),nom=d1.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
- const dec=k=>{const d=new Date(Y,Mo-1+k,1);calendrier(d.getFullYear()+'-'+z(d.getMonth()+1))};
+ const auj=new Date();if(lundi)calS=lundi;if(!calS){const x=lun(auj);if(auj.getDay()===6||auj.getDay()===0)x.setDate(x.getDate()+7);calS=iso(x)}
+ const L=new Date(calS+'T12:00:00'),J=[...Array(7)].map((_,i)=>{const d=new Date(L);d.setDate(L.getDate()+i);return d});
+ const S=E.filter(e=>e.o.date&&e.o.date>=iso(J[0])&&e.o.date<=iso(J[6])),dJ=d=>S.filter(e=>e.o.date===iso(d));
+ const jours=J.filter((d,i)=>i<5||dJ(d).length); // samedi / dimanche seulement s'il y a un RDV
+ const fin=t=>{const[a,b]=t.split(':').map(Number),m=Math.min(a*60+b+60,1439);return z(Math.floor(m/60))+':'+z(m%60)};
+ const plage=e=>e.o.heure?hh(e.o.heure)+' – '+hh(fin(e.o.heure)):'Journée';
+ const nav=k=>{const d=new Date(L);d.setDate(L.getDate()+7*k);calendrier(iso(d))};
  const aller=e=>{fiche(e.id);setTimeout(()=>{const s=document.getElementById(e.v);if(s)s.scrollIntoView({behavior:'smooth'})},150)};
- const puce=(e,court)=>h('button',{className:'ev k-'+e.k,title:EV[e.k][0]+' – '+qui(e.f)+' ('+e.f.entreprise+')',onclick:()=>aller(e)},pic(EV[e.k][1]),h('span',{},(e.o.heure?hh(e.o.heure)+' ':'')+'V'+e.n+' '+e.f.nom.replace(/\s*\(.*\)/,'')+(!court&&e.f.entreprise?' · '+e.f.entreprise:'')));
- const tri=(a,b)=>(a.o.heure||'99').localeCompare(b.o.heure||'99');
- // bilan
+ const titreEv=e=>EV[e.k][0]+' – '+plage(e)+' – V'+e.n+' '+qui(e.f)+' ('+e.f.entreprise+')';
+ const puce=(e,court)=>h('button',{className:'ev k-'+e.k,title:titreEv(e),onclick:()=>aller(e)},pic(EV[e.k][1]),court?h('span',{},h('b',{},e.o.heure?hh(e.o.heure):'Journée'),' V'+e.n+' '+e.f.nom.replace(/\s*\(.*\)/,'')):h('span',{},h('b',{},plage(e)),h('br'),'V'+e.n+' '+e.f.nom.replace(/\s*\(.*\)/,'')+(e.f.entreprise?' · '+e.f.entreprise:'')));
  const cpt=k=>E.filter(e=>e.k===k).length;
  const bilan=h('div',{className:'legende',style:'margin:0 0 12px'},...['conf','nonconf','faite','aplan','annulee'].map(k=>h('span',{className:'tag '+(k==='aplan'?'t0':EV[k][2])},pic(EV[k][1]),EV[k][0]+' : '+cpt(k))));
- // grille du mois (lundi en premier)
- const g=h('div',{className:'cal'},...['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(x=>h('div',{className:'js'},x)));
- const dep=new Date(d1);dep.setDate(1-((d1.getDay()+6)%7));
- for(let i=0;i<42;i++){const d=new Date(dep);d.setDate(dep.getDate()+i);if(i>=35&&d.getMonth()!==Mo-1)break;const j=iso(d);
-  g.append(h('div',{className:'j'+(d.getMonth()!==Mo-1?' hors':'')+(d.getDay()%6===0?' we':'')+(j===iso(auj)?' auj':'')},h('div',{className:'n'},d.getDate()),...E.filter(e=>e.o.date===j).sort(tri).map(e=>puce(e,1))))}
- // liste par jour (téléphone)
- const jours=[...new Set(E.filter(e=>e.o.date&&e.o.date.startsWith(calM)).map(e=>e.o.date))].sort();
- const ag=h('div',{className:'agenda'},jours.length?jours.map(j=>[h('h4',{},new Date(j+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})),...E.filter(e=>e.o.date===j).sort(tri).map(puce)]).flat():h('p',{},'Aucun RDV daté ce mois-ci.'));
- // visites sans date
+ const fmt=(d,o)=>d.toLocaleDateString('fr-FR',o),der=J[6];
+ const titre='Semaine du '+fmt(J[0],{day:'numeric',month:J[0].getMonth()===der.getMonth()?undefined:'long'})+' au '+fmt(der,{day:'numeric',month:'long',year:'numeric'});
+ // grille horaire (ordinateur) : une ligne = 1 heure, RDV de 1 h
+ const hm=t=>{const[a,b]=t.split(':').map(Number);return a+b/60},avec=S.filter(e=>e.o.heure);
+ const h0=Math.min(7,...avec.map(e=>Math.floor(hm(e.o.heure)))),h1=Math.max(18,...avec.map(e=>Math.ceil(hm(e.o.heure)+1))),PX=56;
+ const grille=h('div',{className:'sem',style:'grid-template-columns:52px repeat('+jours.length+',minmax(0,1fr))'});
+ grille.append(h('div',{}),...jours.map(d=>h('div',{className:'sj'+(iso(d)===iso(auj)?' auj':'')},fmt(d,{weekday:'short'}),h('b',{},d.getDate()))));
+ grille.append(h('div',{className:'sh'},'Journée'),...jours.map(d=>h('div',{className:'sjour'},...dJ(d).filter(e=>!e.o.heure).map(e=>puce(e,1)))));
+ const heures=h('div',{className:'sheures',style:'height:'+(h1-h0)*PX+'px'},...[...Array(h1-h0)].map((_,i)=>h('div',{style:'top:'+i*PX+'px'},z(h0+i)+'H')));
+ grille.append(heures,...jours.map(d=>{const c=h('div',{className:'scol'+(d.getDay()%6===0?' we':''),style:'height:'+(h1-h0)*PX+'px;background-size:100% '+PX+'px'});
+  const ev=dJ(d).filter(e=>e.o.heure).sort((a,b)=>a.o.heure.localeCompare(b.o.heure)),fins=[];
+  // RDV qui se chevauchent : côte à côte
+  ev.forEach(e=>{const t=hm(e.o.heure);let l=fins.findIndex(f=>f<=t);if(l<0){l=fins.length;fins.push(0)}fins[l]=t+1;e.l=l});
+  ev.forEach(e=>{const t=hm(e.o.heure),n=Math.max(...ev.filter(x=>Math.abs(hm(x.o.heure)-t)<1).map(x=>x.l))+1,p=puce(e,1);
+   p.style.cssText='position:absolute;margin:0;top:'+((t-h0)*PX+1)+'px;height:'+(PX-3)+'px;left:calc('+(e.l*100/n)+'% + 2px);width:calc('+(100/n)+'% - 4px)';c.append(p)});
+  return c}));
+ // liste de la semaine (téléphone)
+ const ag=h('div',{className:'agenda'},S.length?J.filter(d=>dJ(d).length).map(d=>[h('h4',{},fmt(d,{weekday:'long',day:'numeric',month:'long'})),...dJ(d).sort((a,b)=>(a.o.heure||'').localeCompare(b.o.heure||'')).map(e=>puce(e))]).flat():h('p',{},'Aucun RDV cette semaine.'));
  const sd=E.filter(e=>e.k==='aplan');
  M.replaceChildren(h('div',{className:'act'},h('button',{onclick:liste},'← Tous les stagiaires')),
   h('section',{className:'bloc'},h('h3',{},'Calendrier des RDV'),bilan,
-   h('div',{className:'calnav'},h('button',{'aria-label':'Mois précédent',onclick:()=>dec(-1)},'‹'),h('h2',{},nom),h('button',{'aria-label':'Mois suivant',onclick:()=>dec(1)},'›')),g,ag,
-   h('p',{},h('small',{},'Touchez un RDV pour ouvrir la visite. Jaune pointillé : planifiée, à confirmer. Marine : confirmée. Vert : faite.'))),
+   h('div',{className:'calnav'},h('button',{'aria-label':'Semaine précédente',onclick:()=>nav(-1)},'‹'),h('h2',{},titre),h('button',{'aria-label':'Semaine suivante',onclick:()=>nav(1)},'›')),
+   h('div',{className:'act',style:'justify-content:center;margin:-4px 0 12px'},h('button',{onclick:()=>{calS=null;calendrier()}},'Cette semaine')),grille,ag,
+   h('p',{},h('small',{},'Durée affichée : 1 h. Touchez un RDV pour ouvrir la visite. Jaune pointillé : à confirmer. Marine : confirmé. Vert : fait.'))),
   h('section',{className:'bloc'},h('h3',{},'Visites sans date ('+sd.length+')'),sd.length?h('div',{className:'legende'},sd.map(e=>h('button',{className:'ev',style:'width:auto;border-color:var(--trait)',onclick:()=>aller(e)},pic('attente'),h('span',{},'V'+e.n+' '+qui(e.f))))):h('p',{},'Toutes les visites ont une date.')))}
 // Liens utiles : RDV entre stagiaires (lien gardé dans le dépôt privé) et calendrier Outlook
 function agenda(){const web='https://outlook.office.com/calendar/view/week';
