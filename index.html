@@ -70,7 +70,7 @@ main{padding-left:12px;padding-right:12px;padding-top:12px}.bloc{padding:14px}.t
 'use strict';
 const REPO='tlunkwoksui-code/visite-pe-gra-data',API='https://api.github.com/repos/'+REPO+'/contents/';
 const K='vpg_',$=s=>document.querySelector(s),M=$('#m');
-let tok=localStorage.getItem(K+'tok')||'',fiches={},shas={},photos={},cur=null;
+let conf={},tok=localStorage.getItem(K+'tok')||'',fiches={},shas={},photos={},cur=null;
 const ls=(k,v)=>v===undefined?JSON.parse(localStorage.getItem(K+k)||'null'):localStorage.setItem(K+k,JSON.stringify(v));
 // Création d'éléments sans innerHTML : aucune donnée n'est interprétée comme du HTML
 function h(t,a,...e){const n=document.createElement(t);for(const k in a||{}){const v=a[k];if(v===false||v==null)continue;if(k.startsWith('on'))n[k]=v;else if(k in n&&k!=='list')n[k]=v;else n.setAttribute(k,v)}n.append(...e.flat().filter(x=>x!=null&&x!==false));return n}
@@ -111,6 +111,7 @@ async function charger(){
   ls('cache',{fiches,shas});etat('Données à jour')}
  catch(e){const c=ls('cache');if(e.status===401){tok='';localStorage.removeItem(K+'tok');return connexion(e.message)}
   if(c&&!e.status){({fiches,shas}=c);etat('Hors connexion : dernières données connues. Les saisies restent en brouillon sur cet appareil.',1)}else return connexion(e.message)}
+ try{conf=await(await api('config.json',{accept:'application/vnd.github.raw+json'})).json();ls('conf',conf)}catch(e){conf=ls('conf')||{}}
  for(const id in fiches){const b=ls('br_'+id);if(b)fiches[id].brouillon=b}
  $('#bMaj').hidden=$('#bTxt').hidden=$('#bExp').hidden=$('#bOut').hidden=false;liste()}
 async function photo(id,img){try{if(!photos[id])photos[id]=URL.createObjectURL(await(await api('photos/'+id+'.jpg',{accept:'application/vnd.github.raw+json'})).blob());img.src=photos[id]}catch(e){}}
@@ -149,7 +150,7 @@ function liste(){stopCapture();cur=null;scrollTo(0,0);
   return h('button',{className:'c'+e,onclick:()=>fiche(id)},h('div',{className:'ph'},im,k>0&&h('div',{className:'badge',title:k+' visite(s) faite(s)'},pic('ok'),e===' e2'&&k+'/2')),h('div',{},h('b',{},f.nom+' '+f.prenom),h('span',{},f.entreprise),h('span',{},f.adresse.split(',').pop().trim()),
    h('div',{className:'tags'},h('span',{className:'tag '+(r3(f)?'t2':'t0'),title:'Règle des 3 jours'},pic(r3(f)?'ok':'attente'),'R3J'),...['v1','v2'].map((v,i)=>tag(f[v].statut,'V'+(i+1)+' '+f[v].statut)),n>0&&h('div',{className:'tag ko'},pic('alerte'),n+' à vérifier'),f.brouillon&&h('div',{className:'tag ko'},pic('texte'),'brouillon'))))}):[h('p',{},'Aucun stagiaire dans cette sélection.')])}
  dessin();const tot=v=>Object.values(fiches).filter(f=>f[v].statut==='faite').length,n=Object.keys(fiches).length;
- M.replaceChildren(h('div',{className:'bilan'},...['v1','v2'].map((v,i)=>h('div',{},'Visite '+(i+1)+' ',h('br'),h('b',{},tot(v)+'/'+n),tot(v)>1?' faites':' faite',h('div',{className:'jauge'},h('i',{style:'width:'+(n?tot(v)/n*100:0)+'%'})))),(k=>h('div',{title:'Règle des 3 jours : stagiaires ayant prévenu du démarrage'},'R3J ',h('br'),h('b',{},k+'/'+n),' prévenu'+(k>1?'s':''),h('div',{className:'jauge'},h('i',{style:'width:'+(n?k/n*100:0)+'%'}))))(Object.values(fiches).filter(r3).length)),q,h('div',{className:'filtres'},B),h('div',{className:'legende','aria-label':'Légende'},Object.keys(ST).map(x=>tag(x))),g);
+ M.replaceChildren(h('div',{className:'bilan'},...['v1','v2'].map((v,i)=>h('div',{},'Visite '+(i+1)+' ',h('br'),h('b',{},tot(v)+'/'+n),tot(v)>1?' faites':' faite',h('div',{className:'jauge'},h('i',{style:'width:'+(n?tot(v)/n*100:0)+'%'})))),(k=>h('div',{title:'Règle des 3 jours : stagiaires ayant prévenu du démarrage'},'R3J ',h('br'),h('b',{},k+'/'+n),' prévenu'+(k>1?'s':''),h('div',{className:'jauge'},h('i',{style:'width:'+(n?k/n*100:0)+'%'}))))(Object.values(fiches).filter(r3).length)),liensUtiles(),q,h('div',{className:'filtres'},B),h('div',{className:'legende','aria-label':'Légende'},Object.keys(ST).map(x=>tag(x))),g);
  audAll().then(l=>{if(cur===null&&l.length)g.before(h('p',{className:'ano erreur'},pic('micro'),h('span',{},'Notes audio à envoyer : '+[...new Set(l.map(x=>(fiches[x.id]||{}).nom||x.id))].join(', '))))}).catch(()=>{})}
 // R3J : règle des 3 jours, le stagiaire a prévenu du démarrage de son stage
 function r3jBloc(id){const f=fiches[id],o=f.r3j||{},quand=h('small',{});
@@ -162,7 +163,7 @@ function fiche(id){stopCapture();cur=id;scrollTo(0,0);const f=fiches[id],im=h('i
  const lien=(p,t,u)=>h('a',{className:'btn',href:u,target:u.startsWith('https')?'_blank':'',rel:'noopener'},pic(p),t);
  const bEd=h('button',{className:'nop',onclick:()=>editer(id)},'Modifier les coordonnées');
  M.replaceChildren(h('div',{className:'act'},h('button',{onclick:liste},'← Tous les stagiaires'),...['v1','v2'].map((v,i)=>h('button',{className:'s',onclick:()=>$('#'+v).scrollIntoView({behavior:'smooth'})},pic(ST[fiches[id][v].statut]?ST[fiches[id][v].statut][1]:'attente'),'Visite '+(i+1))),h('button',{onclick:()=>exporter(id)},pic('texte'),'Export texte'),h('button',{onclick:()=>print()},'Imprimer / PDF')),
- h('section',{className:'bloc tete'},im,h('div',{},h('h2',{},f.civ+' '+f.nom+' '+f.prenom),h('div',{},f.code),h('div',{className:'act'},f.tel&&lien('tel',f.tel,tl(f.tel)),f.tel&&lien('sms','SMS','sms:'+tl(f.tel).slice(4)),f.email&&lien('mail',f.email,'mailto:'+f.email)))),
+ h('section',{className:'bloc tete'},im,h('div',{},h('h2',{},f.civ+' '+f.nom+' '+f.prenom),h('div',{},f.code),h('div',{className:'act'},f.tel&&lien('tel',f.tel,tl(f.tel)),f.tel&&lien('sms','SMS','sms:'+tl(f.tel).slice(4)),f.email&&lien('mail',f.email,'mailto:'+f.email),f.mailAfpar&&lien('mail',f.mailAfpar,'mailto:'+f.mailAfpar)))),
  r3jBloc(id),
  h('section',{className:'bloc'},h('h3',{},'Entreprise'),h('dl',{},...[['Entreprise',f.entreprise],['Tuteur / tutrice',f.tuteur],['Adresse',f.adresse],['Code portail',f.portail||'néant'],['Période',f.periode],['Convention du',f.csDate],['Réponse au mail',f.mailDate||'aucune']].flatMap(([a,b])=>[h('dt',{},a),h('dd',{},b)])),
   h('div',{className:'act'},f.telEnt.map(t=>lien('tel',t,tl(t))),f.liens.map(l=>lien('lieu',l.label,sur(l.url)))),h('div',{className:'act'},bEd)),
@@ -232,6 +233,15 @@ function visite(id,v,titre){const b=(ls('br_'+id)||{})[v],o={...fiches[id][v],..
  sec.append(h('h3',{},titre,tg),radios,h('div',{className:'ligne'},h('label',{},'Date',C.date),h('label',{},'Heure',C.heure)),h('label',{},'Personnes rencontrées',C.presents),h('label',{style:'margin-bottom:8px'},'Compte rendu',C.cr),
   h('div',{className:'micro'},h('div',{className:'act'},bRec,bDic),info,h('p',{},SR?'Note audio : le son est gardé dans votre dépôt privé. Dicter : le texte s’écrit dans le compte rendu ; la voix passe par le service du navigateur (Google sur Chrome).':'Le son est gardé dans votre dépôt privé.'),A),
   h('div',{className:'act'},ok,bA,inp),note,h('h4',{},'Pièces jointes'),L);return sec}
+// Liens utiles : RDV entre stagiaires (lien gardé dans le dépôt privé) et calendrier Outlook
+function agenda(){const web='https://outlook.office.com/calendar/view/week';
+ if(!/Android|iPhone|iPad/i.test(navigator.userAgent))return open(web,'_blank','noopener');
+ // téléphone : appli Outlook si installée, sinon Outlook web
+ let parti=false;const v=()=>{if(document.hidden)parti=true};document.addEventListener('visibilitychange',v);
+ location.href='ms-outlook://events';setTimeout(()=>{document.removeEventListener('visibilitychange',v);if(!parti&&!document.hidden)location.href=web},1600)}
+function liensUtiles(){return h('div',{className:'act',style:'margin:0 0 14px'},
+ conf.rdvDoc&&/^https:\/\//.test(conf.rdvDoc)&&h('a',{className:'btn',href:conf.rdvDoc,target:'_blank',rel:'noopener'},pic('texte'),'RDV entre stagiaires'),
+ h('button',{onclick:agenda},pic('cal'),'Agenda Outlook'))}
 // Export texte à coller dans un mail
 const jour=d=>d?d.split('-').reverse().join('/'):'',horo=d=>{const x=new Date(d);return x.toLocaleDateString('fr-FR')+' à '+x.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}).replace(':','H')};
 const qui=f=>f.nom+' '+f.prenom,quiR3=f=>f.nom.replace(/\s*\(\s*[ée]p(ouse|\.)[^)]*\)/i,'').trim()+' '+f.prenom,vis=(f,v,i)=>{const o=f[v];return'V'+(i+1)+' '+o.statut+(o.date?(o.statut==='faite'?' le ':' pour le ')+jour(o.date)+(o.heure?' à '+hh(o.heure):''):'')};
@@ -253,14 +263,14 @@ function exporter(id){stopCapture();scrollTo(0,0);const t=h('textarea',{id:'txt'
  const opts=h('div',{className:'opts'},lib.map(([k,x])=>{const c=h('input',{type:'checkbox',checked:O[k],onchange:()=>{O[k]=c.checked;if(k==='cr'&&c.checked&&!id)O.det=opts.querySelector('[data-k=det]').checked=true;maj()}});c.dataset.k=k;return h('label',{},c,x)}));
  const bC=h('button',{className:'p',onclick:async()=>{try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}bC.replaceChildren(pic('ok'),'Copié !');etat('Texte copié : collez-le dans votre mail (Ctrl+V)');setTimeout(()=>bC.replaceChildren(pic('texte'),'Copier'),2500)}},pic('texte'),'Copier');
  // Mail : adresses perso en copie (Cc), aucun destinataire principal ; le texte est aussi copié en secours
- const bM=h('button',{className:'s',onclick:async()=>{const cc=(id?[fiches[id]]:Object.keys(fiches).sort().map(k=>fiches[k])).map(f=>(f.email||'').trim()).filter(x=>/^[^\s@,;]+@[^\s@,;]+$/.test(x));
+ const bM=h('button',{className:'s',onclick:async()=>{const cc=(id?[fiches[id]]:Object.keys(fiches).sort().map(k=>fiches[k])).map(f=>(f.mailAfpar||f.email||'').trim()).filter(x=>/^[^\s@,;]+@[^\s@,;]+$/.test(x));
   if(!id&&(O.det||O.cr)&&!confirm('Le mail part en copie à toute la section GRA et contient '+(O.cr?'les comptes rendus':'le détail des stagiaires (téléphones, adresses)')+'. Continuer ?'))return;
   try{await navigator.clipboard.writeText(t.value)}catch(e){}
   const e=encodeURIComponent,objet=id?'Visite PE – '+qui(fiches[id]):'Visites PE GRA – point au '+new Date().toLocaleDateString('fr-FR');
-  location.href='mailto:?cc='+cc.map(e).join(',')+'&subject='+e(objet)+'&body='+e(t.value.replace(/\r?\n/g,'\r\n'));etat('Mail préparé ('+cc.length+' adresse'+(cc.length>1?'s':'')+' en Cc). Si le texte manque, collez-le : il est copié.')}},pic('mail'),'Envoyer par mail');
+  location.href='mailto:'+e(conf.mailA||'')+'?cc='+cc.map(e).join(';')+'&subject='+e(objet)+'&body='+e(t.value.replace(/\r?\n/g,'\r\n'));etat('Mail préparé ('+cc.length+' adresse'+(cc.length>1?'s':'')+' en Cc). Si le texte manque, collez-le : il est copié.')}},pic('mail'),'Envoyer par mail');
 maj();M.replaceChildren(h('div',{className:'act'},h('button',{onclick:()=>id?fiche(id):liste()},id?'← Retour à la fiche':'← Tous les stagiaires')),
   h('section',{className:'bloc'},h('h3',{},id?'Export texte : '+qui(fiches[id]):'Export texte'),opts,t,h('div',{className:'act'},bC,bM),h('p',{},h('small',{},'Le texte est modifiable avant de copier. Il contient des données personnelles : à envoyer uniquement à des destinataires concernés.'))))}
-function editer(id){stopCapture();const f=fiches[id],ch=[['tel','Tél. stagiaire'],['email','Courriel'],['entreprise','Entreprise'],['tuteur','Tuteur / tutrice'],['adresse','Adresse'],['portail','Code portail']];
+function editer(id){stopCapture();const f=fiches[id],ch=[['tel','Tél. stagiaire'],['email','Courriel perso'],['mailAfpar','Courriel AFPAR'],['entreprise','Entreprise'],['tuteur','Tuteur / tutrice'],['adresse','Adresse'],['portail','Code portail']];
  const E={};const I=ch.map(([k,t])=>h('label',{},t,E[k]=h('input',{value:f[k]})));
  const te=h('textarea',{value:f.telEnt.join('\n'),style:'min-height:70px'}),li=h('textarea',{value:f.liens.map(l=>l.label+' | '+l.url).join('\n')});
  const ok=h('button',{className:'p',onclick:async()=>{const liens=li.value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const i=s.lastIndexOf('|');return{label:i<0?'Google Maps':s.slice(0,i).trim(),url:s.slice(i+1).trim()}});
