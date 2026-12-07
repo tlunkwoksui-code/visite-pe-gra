@@ -54,6 +54,7 @@ dl{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;margin:0}dt{color:v
 .pj{display:flex;gap:8px;align-items:center;border-top:1px solid var(--trait);padding:8px 0;flex-wrap:wrap}.pj>span{flex:1;min-width:130px;overflow-wrap:anywhere}.pj audio{width:100%;height:44px}
 .micro{background:var(--fond);border-radius:10px;padding:12px;margin:0 0 12px}.micro .act{margin:0}.micro .act button{flex:1 1 150px}.micro p{margin:8px 0 0;font-size:.85rem;color:var(--doux)}.micro .ec{color:var(--marine);font-weight:600}
 .point{width:12px;height:12px;border-radius:50%;background:#d3152f;animation:b 1s infinite alternate;flex:none}@keyframes b{to{opacity:.25}}@media(prefers-reduced-motion:reduce){.point{animation:none}}
+.opts{display:flex;gap:8px 18px;flex-wrap:wrap;margin:0 0 12px}.opts label{display:flex;gap:8px;align-items:center;margin:0;color:var(--encre);font-weight:600;min-height:44px}.opts input{width:22px;height:22px;min-height:0;margin:0;accent-color:#00a873}#txt{min-height:52vh;font:14px/1.5 Consolas,ui-monospace,monospace;white-space:pre-wrap}
 .r3j{display:flex;gap:14px;align-items:center;margin:14px 0 0;padding:14px 16px;border-radius:14px;border:2px dashed #9e9d9b;background:#fff;cursor:pointer;color:var(--encre);font-size:1rem}.r3j.ok{border:2px solid var(--vert);background:var(--vertf)}.r3j input{width:30px;height:30px;min-height:0;flex:none;margin:0;accent-color:#00a873}.r3j b{display:block;font-weight:800}.r3j small{color:var(--doux)}
 h4{margin:16px 0 4px;font-size:1rem}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 #etat{position:sticky;bottom:0;z-index:6;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--marine);color:#fff;border-top:3px solid var(--vert)}#etat.ko{background:var(--jaune);color:var(--marine);border-color:var(--marine);font-weight:600}
@@ -62,7 +63,7 @@ header{padding-left:12px;padding-right:12px;gap:8px}header img{height:32px}h1{fo
 main{padding-left:12px;padding-right:12px;padding-top:12px}.bloc{padding:14px}.tete{gap:14px;align-items:flex-start;flex-wrap:wrap}.tete img{width:84px;height:84px}h2{font-size:1.2rem}.tete .act{flex-basis:100%;width:100%}.act .btn,.act button{flex:1 1 140px}.bilan{gap:8px}.bilan>div{padding:10px;font-size:.85rem}.bilan b{font-size:1.25rem}.filtres button{flex:1;padding:8px 6px}.pj button{flex:1}}
 @media print{header,.act,#etat,.nop,.micro{display:none!important}.bloc{break-inside:avoid;border:0;padding:0}.tete{color:#000}}
 </style></head><body>
-<header><img src="logo-afpar-blanc.svg" alt="AFPAR"><h1>Visite <b>PE GRA</b></h1><button id="bMaj" aria-label="Actualiser" hidden><span>Actualiser</span></button><button id="bExp" aria-label="Sauvegarde JSON" hidden><span>Sauvegarde JSON</span></button><button id="bOut" aria-label="Se déconnecter" hidden><span>Se déconnecter</span></button></header>
+<header><img src="logo-afpar-blanc.svg" alt="AFPAR"><h1>Visite <b>PE GRA</b></h1><button id="bMaj" aria-label="Actualiser" hidden><span>Actualiser</span></button><button id="bTxt" aria-label="Export texte" hidden><span>Export texte</span></button><button id="bExp" aria-label="Sauvegarde JSON" hidden><span>Sauvegarde JSON</span></button><button id="bOut" aria-label="Se déconnecter" hidden><span>Se déconnecter</span></button></header>
 <main id="m"></main><div id="etat" role="status" hidden></div>
 <script>
 'use strict';
@@ -102,7 +103,7 @@ async function charger(){
  catch(e){const c=ls('cache');if(e.status===401){tok='';localStorage.removeItem(K+'tok');return connexion(e.message)}
   if(c&&!e.status){({fiches,shas}=c);etat('Hors connexion : dernières données connues. Les saisies restent en brouillon sur cet appareil.',1)}else return connexion(e.message)}
  for(const id in fiches){const b=ls('br_'+id);if(b)fiches[id].brouillon=b}
- $('#bMaj').hidden=$('#bExp').hidden=$('#bOut').hidden=false;liste()}
+ $('#bMaj').hidden=$('#bTxt').hidden=$('#bExp').hidden=$('#bOut').hidden=false;liste()}
 async function photo(id,img){try{if(!photos[id])photos[id]=URL.createObjectURL(await(await api('photos/'+id+'.jpg',{accept:'application/vnd.github.raw+json'})).blob());img.src=photos[id]}catch(e){}}
 // Seules les modifications faites par « modif » sont appliquées sur la version la plus récente
 async function enreg(id,modif,msg){
@@ -112,7 +113,7 @@ async function enreg(id,modif,msg){
   catch(e){if(e.message!=='conflit'||i===2)throw e}}}
 async function essai(btn,fn){btn.disabled=true;etat('Enregistrement…');try{await fn();etat('Enregistré en ligne');return true}catch(e){etat('Non enregistré en ligne : '+(e.status?e.message:'pas de réseau')+'. Rien n’est perdu, réessayer.',1);return false}finally{btn.disabled=false}}
 function connexion(err){
- $('#bMaj').hidden=$('#bExp').hidden=$('#bOut').hidden=true;
+ $('#bMaj').hidden=$('#bTxt').hidden=$('#bExp').hidden=$('#bOut').hidden=true;
  const i=h('input',{type:'password',autocomplete:'off',placeholder:'github_pat_…'});
  const f=h('form',{className:'bloc',onsubmit:e=>{e.preventDefault();tok=i.value.trim();if(!tok)return;localStorage.setItem(K+'tok',tok);charger()}},
   h('h2',{},'Connexion'),h('p',{},'Les fiches sont dans un dépôt GitHub privé. Saisir le jeton d’accès : il reste uniquement sur cet appareil.'),
@@ -151,7 +152,7 @@ function r3jBloc(id){const f=fiches[id],o=f.r3j||{},quand=h('small',{});
 function fiche(id){stopCapture();cur=id;scrollTo(0,0);const f=fiches[id],im=h('img',{alt:'Photo de '+f.prenom+' '+f.nom});photo(id,im);
  const lien=(p,t,u)=>h('a',{className:'btn',href:u,target:u.startsWith('https')?'_blank':'',rel:'noopener'},pic(p),t);
  const bEd=h('button',{className:'nop',onclick:()=>editer(id)},'Modifier les coordonnées');
- M.replaceChildren(h('div',{className:'act'},h('button',{onclick:liste},'← Tous les stagiaires'),...['v1','v2'].map((v,i)=>h('button',{className:'s',onclick:()=>$('#'+v).scrollIntoView({behavior:'smooth'})},pic(ST[fiches[id][v].statut]?ST[fiches[id][v].statut][1]:'attente'),'Visite '+(i+1))),h('button',{onclick:()=>print()},'Imprimer / PDF')),
+ M.replaceChildren(h('div',{className:'act'},h('button',{onclick:liste},'← Tous les stagiaires'),...['v1','v2'].map((v,i)=>h('button',{className:'s',onclick:()=>$('#'+v).scrollIntoView({behavior:'smooth'})},pic(ST[fiches[id][v].statut]?ST[fiches[id][v].statut][1]:'attente'),'Visite '+(i+1))),h('button',{onclick:()=>exporter(id)},pic('texte'),'Export texte'),h('button',{onclick:()=>print()},'Imprimer / PDF')),
  h('section',{className:'bloc tete'},im,h('div',{},h('h2',{},f.civ+' '+f.nom+' '+f.prenom),h('div',{},f.code),h('div',{className:'act'},f.tel&&lien('tel',f.tel,tl(f.tel)),f.email&&lien('mail',f.email,'mailto:'+f.email)))),
  r3jBloc(id),
  h('section',{className:'bloc'},h('h3',{},'Entreprise'),h('dl',{},...[['Entreprise',f.entreprise],['Tuteur / tutrice',f.tuteur],['Adresse',f.adresse],['Code portail',f.portail||'néant'],['Période',f.periode],['Convention du',f.csDate],['Réponse au mail',f.mailDate||'aucune']].flatMap(([a,b])=>[h('dt',{},a),h('dd',{},b)])),
@@ -222,6 +223,28 @@ function visite(id,v,titre){const b=(ls('br_'+id)||{})[v],o={...fiches[id][v],..
  sec.append(h('h3',{},titre,tg),radios,h('div',{className:'ligne'},h('label',{},'Date',C.date),h('label',{},'Heure',C.heure)),h('label',{},'Personnes rencontrées',C.presents),h('label',{style:'margin-bottom:8px'},'Compte rendu',C.cr),
   h('div',{className:'micro'},h('div',{className:'act'},bRec,bDic),info,h('p',{},SR?'Note audio : le son est gardé dans votre dépôt privé. Dicter : le texte s’écrit dans le compte rendu ; la voix passe par le service du navigateur (Google sur Chrome).':'Le son est gardé dans votre dépôt privé.'),A),
   h('div',{className:'act'},ok,bA,inp),note,h('h4',{},'Pièces jointes'),L);return sec}
+// Export texte à coller dans un mail
+const jour=d=>d?d.split('-').reverse().join('/'):'',horo=d=>{const x=new Date(d);return x.toLocaleDateString('fr-FR')+' à '+x.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
+const qui=f=>f.nom+' '+f.prenom,vis=(f,v,i)=>{const o=f[v];return'V'+(i+1)+' '+o.statut+(o.date?(o.statut==='faite'?' le ':' pour le ')+jour(o.date)+(o.heure?' à '+o.heure:''):'')};
+function texteFiche(f,cr){const L=[qui(f)+' ('+f.code+')','Entreprise : '+f.entreprise,'Tuteur / tutrice : '+f.tuteur,'Adresse : '+f.adresse,'Période : '+f.periode];
+ if(f.telEnt&&f.telEnt.length)L.push('Tél. entreprise : '+f.telEnt.join(' / '));if(f.tel)L.push('Tél. stagiaire : '+f.tel);
+ L.push('R3J : '+(f.r3j&&f.r3j.ok?'a prévenu'+(f.r3j.date?' le '+horo(f.r3j.date):''):'pas encore prévenu'));
+ ['v1','v2'].forEach((v,i)=>{const o=f[v];L.push('',vis(f,v,i));if(o.presents)L.push('Personnes rencontrées : '+o.presents);if(cr&&o.cr.trim())L.push('Compte rendu :',o.cr.trim());const a=o.pj.filter(p=>p.audio).length;if(a)L.push(a+' note(s) audio dans l’appli')});
+ return L.join('\n')}
+function texteBilan(o){const F=Object.keys(fiches).sort().map(k=>fiches[k]),n=F.length,ok=F.filter(f=>f.r3j&&f.r3j.ok),L=['Visites PE GRA – point au '+new Date().toLocaleDateString('fr-FR')];
+ if(o.r3j){L.push('','R3J (règle des 3 jours) : '+ok.length+'/'+n+' stagiaire'+(ok.length>1?'s ont':' a')+' prévenu du démarrage du stage');
+  if(ok.length)L.push('Ont prévenu :',...ok.map(f=>'- '+qui(f)+' ('+f.entreprise+')'+(f.r3j.date?' – le '+horo(f.r3j.date):'')));
+  const no=F.filter(f=>!(f.r3j&&f.r3j.ok));if(no.length)L.push('Pas encore prévenu :',...no.map(f=>'- '+qui(f)+' ('+f.entreprise+')'))}
+ if(o.vis){L.push('','Visites :');['v1','v2'].forEach((v,i)=>L.push('Visite '+(i+1)+' : '+F.filter(f=>f[v].statut==='faite').length+'/'+n+' faites'));L.push(...F.map(f=>'- '+qui(f)+' – '+f.entreprise+' : '+vis(f,'v1',0)+' ; '+vis(f,'v2',1)))}
+ if(o.det)F.forEach(f=>L.push('','————————————',texteFiche(f,o.cr)));
+ return L.join('\n')}
+function exporter(id){stopCapture();scrollTo(0,0);const t=h('textarea',{id:'txt',spellcheck:false,'aria-label':'Texte à copier'});
+ const O=id?{cr:true}:{r3j:true,vis:true,det:false,cr:false},lib=id?[['cr','Comptes rendus']]:[['r3j','R3J'],['vis','Visites'],['det','Détail par stagiaire'],['cr','Comptes rendus']];
+ const maj=()=>{t.value=id?texteFiche(fiches[id],O.cr):texteBilan(O)};
+ const opts=h('div',{className:'opts'},lib.map(([k,x])=>{const c=h('input',{type:'checkbox',checked:O[k],onchange:()=>{O[k]=c.checked;if(k==='cr'&&c.checked&&!id)O.det=opts.querySelector('[data-k=det]').checked=true;maj()}});c.dataset.k=k;return h('label',{},c,x)}));
+ const bC=h('button',{className:'p',onclick:async()=>{try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}bC.replaceChildren(pic('ok'),'Copié !');etat('Texte copié : collez-le dans votre mail (Ctrl+V)');setTimeout(()=>bC.replaceChildren(pic('texte'),'Copier'),2500)}},pic('texte'),'Copier');
+ maj();M.replaceChildren(h('div',{className:'act'},h('button',{onclick:()=>id?fiche(id):liste()},id?'← Retour à la fiche':'← Tous les stagiaires')),
+  h('section',{className:'bloc'},h('h3',{},id?'Export texte : '+qui(fiches[id]):'Export texte'),opts,t,h('div',{className:'act'},bC),h('p',{},h('small',{},'Le texte est modifiable avant de copier. Il contient des données personnelles : à envoyer uniquement à des destinataires concernés.'))))}
 function editer(id){stopCapture();const f=fiches[id],ch=[['tel','Tél. stagiaire'],['email','Courriel'],['entreprise','Entreprise'],['tuteur','Tuteur / tutrice'],['adresse','Adresse'],['portail','Code portail']];
  const E={};const I=ch.map(([k,t])=>h('label',{},t,E[k]=h('input',{value:f[k]})));
  const te=h('textarea',{value:f.telEnt.join('\n'),style:'min-height:70px'}),li=h('textarea',{value:f.liens.map(l=>l.label+' | '+l.url).join('\n')});
@@ -229,7 +252,7 @@ function editer(id){stopCapture();const f=fiches[id],ch=[['tel','Tél. stagiaire
   if(liens.some(l=>!/^https:\/\//.test(l.url)))return etat('Chaque lien doit commencer par https://',1);
   if(await essai(ok,()=>enreg(id,x=>{for(const[k]of ch)x[k]=E[k].value.trim();x.telEnt=te.value.split('\n').map(s=>s.trim()).filter(Boolean);x.liens=liens},'Coordonnées')))fiche(id)}},'Enregistrer');
  M.replaceChildren(h('section',{className:'bloc'},h('h2',{},f.nom+' '+f.prenom),...I,h('label',{},'Tél. entreprise (un par ligne)',te),h('label',{},'Liens cartes (libellé | https://…, un par ligne)',li),h('div',{className:'act'},ok,h('button',{onclick:()=>fiche(id)},'Annuler'))))}
-$('#bMaj').prepend(pic('maj'));$('#bExp').prepend(pic('bas'));$('#bOut').prepend(pic('sortie'));
+$('#bMaj').prepend(pic('maj'));$('#bExp').prepend(pic('bas'));$('#bTxt').prepend(pic('texte'));$('#bTxt').onclick=()=>exporter();$('#bOut').prepend(pic('sortie'));
 $('#bMaj').onclick=()=>{stopCapture();charger()};
 $('#bExp').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(fiches,null,1)],{type:'application/json'}));h('a',{href:u,download:'visite-pe-gra_'+new Date().toISOString().slice(0,10)+'.json'}).click()};
 $('#bOut').onclick=()=>{if(!confirm('Effacer le jeton, le cache, les brouillons et les notes audio non envoyées de cet appareil ?'))return;Object.keys(localStorage).filter(k=>k.startsWith(K)).forEach(k=>localStorage.removeItem(k));stopCapture();new Promise(r=>setTimeout(r,600)).then(()=>dbx('readwrite',s=>s.clear())).catch(()=>{}).then(()=>location.reload())};
