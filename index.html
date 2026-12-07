@@ -179,7 +179,7 @@ function visite(id,v,titre){const b=(ls('br_'+id)||{})[v],o={...fiches[id][v],..
  const saisie=()=>{const x=ls('br_'+id)||{};x[v]=val();ls('br_'+id,x);fiches[id].brouillon=x;note.textContent='Brouillon non enregistré en ligne'};
  for(const e of Object.values(C))e.oninput=saisie;
  const bO=h('button',{type:'button',onclick:()=>versAgenda(id,v,titre,val())},pic('cal'),'Ajouter à l’agenda');
- const autres=h('details',{className:'nop'},h('summary',{},'Autres façons d’ajouter à l’agenda'),h('div',{className:'act',style:'margin-top:4px'},h('button',{type:'button',onclick:()=>{const r=rdvVisite(id,v,titre,val());if(r)fichierIcs(r)}},pic('bas'),'Fichier .ics'),h('button',{type:'button',onclick:()=>versOutlookWeb(id,v,titre,val())},pic('cal'),'Outlook web')));
+ const autres=h('details',{className:'nop'},h('summary',{},'Autres façons d’ajouter à l’agenda'),h('div',{className:'act',style:'margin-top:4px'},/Android/i.test(navigator.userAgent)&&h('button',{type:'button',onclick:()=>agendaAndroid(id,v,titre,val())},pic('cal'),'Agenda du téléphone'),h('button',{type:'button',onclick:()=>versOutlookWeb(id,v,titre,val())},pic('cal'),'Outlook web')));
  const ok=h('button',{className:'p',onclick:()=>essai(ok,async()=>{const env=val();await enreg(id,x=>Object.assign(x[v],env),titre);
    if(JSON.stringify(env)===JSON.stringify(val())){const x=ls('br_'+id)||{};delete x[v];if(Object.keys(x).length){ls('br_'+id,x);fiches[id].brouillon=x}else{localStorage.removeItem(K+'br_'+id);delete fiches[id].brouillon}note.textContent=''}})},'Enregistrer');
  const L=h('div');const pjs=()=>L.replaceChildren(...fiches[id][v].pj.filter(p=>!p.audio).map(p=>{const bo=h('button',{onclick:()=>ouvrir(p,bo)},'Ouvrir'),bs=h('button',{onclick:()=>retirer(p,bs)},'Supprimer');return h('div',{className:'pj'},h('span',{},p.nom+' ('+Math.max(1,Math.round(p.taille/1024))+' Ko)'),h('span',{className:'nop',style:'flex:none;display:flex;gap:6px'},bo,bs))}));
@@ -257,13 +257,13 @@ function ics(r){const e=t=>String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').r
   'SUMMARY:'+e(r.titre),'LOCATION:'+e(r.lieu),'DESCRIPTION:'+e(r.texte),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e(r.titre),'TRIGGER:-PT30M','END:VALARM','END:VEVENT','END:VCALENDAR'];
  // lignes de 75 caractères au plus (norme iCalendar)
  return L.map(l=>{let o='';while(l.length>74){o+=l.slice(0,74)+'\r\n ';l=l.slice(74)}return o+l}).join('\r\n')+'\r\n'}
-function fichierIcs(r){const u=URL.createObjectURL(new Blob([ics(r)],{type:'text/calendar;charset=utf-8'}));h('a',{href:u,download:r.titre.replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_').slice(0,60)+'.ics'}).click();setTimeout(()=>URL.revokeObjectURL(u),60000);
- etat('Fichier agenda téléchargé : l’ouvrir, puis « Enregistrer et fermer » dans Outlook.')}
-function versAgenda(id,v,titre,o){const r=rdvVisite(id,v,titre,o);if(!r)return;
- if(/Android/i.test(navigator.userAgent)){const e=encodeURIComponent,deb=r.deb||new Date(r.jour+'T00:00:00+04:00'),fin=r.fin||new Date(deb.getTime()+864e5);
+function fichierIcs(r){const u=URL.createObjectURL(new Blob([ics(r)],{type:'text/calendar;charset=utf-8'}));h('a',{href:u,download:r.titre.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_').slice(0,60)+'.ics'}).click();setTimeout(()=>URL.revokeObjectURL(u),60000);
+ etat(/Android|iPhone|iPad/i.test(navigator.userAgent)?'Fichier agenda téléchargé : touchez-le dans la notification (ou Fichiers › Téléchargements) et ouvrez-le avec Outlook ou l’Agenda.':'Fichier agenda téléchargé : l’ouvrir, puis « Enregistrer et fermer » dans Outlook.')}
+function versAgenda(id,v,titre,o){const r=rdvVisite(id,v,titre,o);if(r)fichierIcs(r)}
+function agendaAndroid(id,v,titre,o){const r=rdvVisite(id,v,titre,o);if(!r)return;
+ {const e=encodeURIComponent,deb=r.deb||new Date(r.jour+'T00:00:00+04:00'),fin=r.fin||new Date(deb.getTime()+864e5);
   location.href='intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.item/event;S.title='+e(r.titre)+';S.eventLocation='+e(r.lieu)+';S.description='+e(r.texte)+';l.beginTime='+deb.getTime()+';l.endTime='+fin.getTime()+(r.deb?'':';B.allDay=true')+';end';
-  etat('Choisir l’agenda du compte Outlook AFPAR, puis enregistrer.')}
- else fichierIcs(r)}
+  etat('Si rien ne s’ouvre, utiliser le bouton « Ajouter à l’agenda ».')}}
 function versOutlookWeb(id,v,titre,o){const r=rdvVisite(id,v,titre,o);if(!r)return;
  const p=new URLSearchParams({subject:r.titre,location:r.lieu,body:r.texte});
  if(r.deb){p.set('startdt',r.deb.toISOString());p.set('enddt',r.fin.toISOString())}else{p.set('startdt',r.jour);p.set('enddt',r.jour);p.set('allday','true')}
