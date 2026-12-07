@@ -40,7 +40,8 @@ textarea{min-height:170px;resize:vertical}label{display:block;margin:0 0 12px;fo
 .badge{position:absolute;right:-8px;bottom:-14px;min-width:34px;height:34px;padding:0 6px;border-radius:20px;border:3px solid #fff;background:var(--vert);color:var(--marine);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem}.badge svg{stroke-width:3.4}
 .c b,.c div>span:not(.tag){display:block}.c b{font-weight:800;line-height:1.2}.c div>span:not(.tag){font-size:.9rem;color:var(--doux);overflow-wrap:anywhere}.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:.8rem;font-weight:600;padding:3px 9px;border-radius:20px;border:1.5px solid #9e9d9b;background:#fff;color:var(--gris)}
-.tag.t1{background:var(--jaune);border-color:var(--jaune);color:var(--marine)}.tag.t2{background:var(--vert);border-color:var(--vert);color:var(--marine)}.tag.t3{background:var(--gris);border-color:var(--gris);color:#fff}.tag.ko{background:var(--marine);border-color:var(--marine);color:#fff}.tag.ko svg{color:var(--jaune)}
+.tag.t1{background:var(--jaune);border-color:var(--jaune);color:var(--marine)}.tag.t2{background:var(--vert);border-color:var(--vert);color:var(--marine)}.tag.t3{background:var(--gris);border-color:var(--gris);color:#fff}.tag.tc{background:var(--marine);border-color:var(--marine);color:#fff}.tag.tc svg{color:var(--vert)}.tag.t1q{background:var(--jaunef);border:1.5px dashed #b98a00;color:var(--marine)}
+.tag.ko{background:var(--marine);border-color:var(--marine);color:#fff}.tag.ko svg{color:var(--jaune)}
 .bloc{background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:18px;margin-top:14px;min-width:0}
 .vis{border-top:8px solid #9e9d9b}.vis.t1{border-top-color:var(--jaune)}.vis.t2{border-top-color:var(--vert)}.vis.t3{border-top-color:var(--gris)}.vis h3 .tag{margin-left:auto}
 .tete{display:flex;gap:18px;align-items:center;background:var(--marine);color:#fff;border:0}.tete .btn{background:transparent;color:#fff;border-color:#ffffff66}.tete>div:last-child{min-width:0;flex:1}.tete .btn{overflow-wrap:anywhere}
@@ -56,6 +57,14 @@ dl{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;margin:0}dt{color:v
 .point{width:12px;height:12px;border-radius:50%;background:#d3152f;animation:b 1s infinite alternate;flex:none}@keyframes b{to{opacity:.25}}@media(prefers-reduced-motion:reduce){.point{animation:none}}
 .opts{display:flex;gap:8px 18px;flex-wrap:wrap;margin:0 0 12px}.opts label{display:flex;gap:8px;align-items:center;margin:0;color:var(--encre);font-weight:600;min-height:44px}.opts input{width:22px;height:22px;min-height:0;margin:0;accent-color:#00a873}#txt{min-height:52vh;font:14px/1.5 Consolas,ui-monospace,monospace;white-space:pre-wrap}
 .heure{display:grid;grid-template-columns:1fr 1fr;gap:4px}.heure select{padding:10px 2px 10px 6px}
+.conf{display:flex;gap:10px;align-items:center;margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--jaunef);color:var(--encre);font-weight:600;cursor:pointer}.conf.ok{background:var(--marine);color:#fff}.conf input{width:24px;height:24px;min-height:0;margin:0;flex:none;accent-color:#00a873}
+.calnav{display:flex;gap:8px;align-items:center;margin:0 0 12px}.calnav h2{flex:1;text-align:center;text-transform:capitalize}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal .js{font-size:.8rem;font-weight:700;color:var(--doux);text-align:center;padding:2px}
+.cal .j{background:#fff;border:1px solid var(--trait);border-radius:8px;min-height:100px;padding:4px;min-width:0}.cal .j.hors{background:transparent;border-style:dashed}.cal .j.we{background:#f9f9fb}.cal .j.auj{border:2px solid var(--marine)}.cal .n{font-size:.8rem;font-weight:700;color:var(--doux)}
+.ev{display:flex;gap:4px;align-items:center;justify-content:flex-start;width:100%;min-height:0;padding:3px 5px;margin-top:3px;border-radius:6px;border:1.5px solid;font-size:.74rem;font-weight:700;text-align:left;line-height:1.2;overflow:hidden}.ev span{overflow:hidden;overflow-wrap:anywhere}.cal .ev{align-items:flex-start}.ev svg{font-size:.9rem}
+.k-conf{background:var(--marine);border-color:var(--marine);color:#fff}.k-conf svg{color:var(--vert)}.k-nonconf{background:var(--jaunef);border-style:dashed;border-color:#b98a00;color:var(--marine)}.k-faite{background:var(--vert);border-color:var(--vert);color:var(--marine)}.k-annulee{background:#ececef;border-color:#c9c9cf;color:var(--gris);text-decoration:line-through}
+.agenda{display:none}.agenda h4{margin:14px 0 6px;text-transform:capitalize}.agenda .ev{font-size:.95rem;padding:10px 12px;min-height:46px}.agenda .ev span{white-space:normal}
+@media(max-width:760px){.cal,.calj{display:none}.agenda{display:block}}
 .r3j{display:flex;gap:14px;align-items:center;margin:14px 0 0;padding:14px 16px;border-radius:14px;border:2px dashed #9e9d9b;background:#fff;cursor:pointer;color:var(--encre);font-size:1rem}.r3j.ok{border:2px solid var(--vert);background:var(--vertf)}.r3j input{width:30px;height:30px;min-height:0;flex:none;margin:0;accent-color:#00a873}.r3j b{display:block;font-weight:800}.r3j small{color:var(--doux)}
 h4{margin:16px 0 4px;font-size:1rem}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 #etat{position:sticky;bottom:0;z-index:6;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--marine);color:#fff;border-top:3px solid var(--vert)}#etat.ko{background:var(--jaune);color:var(--marine);border-color:var(--marine);font-weight:600}
@@ -78,6 +87,9 @@ function h(t,a,...e){const n=document.createElement(t);for(const k in a||{}){con
 const PIC={attente:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',ok:'M4 12.5l5.5 5.5L20 6.5',non:'M6 6l12 12M18 6L6 18',alerte:'M12 3L2 20h20zM12 9v5M12 17v.2',micro:'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3',texte:'M4 6h16M4 11h16M4 16h9',maj:'M20 11a8 8 0 1 0-2 6M20 4v7h-7',bas:'M12 3v12M7 10l5 5 5-5M4 20h16',sortie:'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',tel:'M5 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2',mail:'M3 5h18v14H3zM3 6l9 7 9-7',lieu:'M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12M12 11.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5',sms:'M4 5h16v11H9l-5 4zM8 9.5h8M8 12.5h5',whatsapp:'M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3zM9.2 7.8c-.6 0-1.2.7-1.2 1.6 0 2.8 3.2 6.4 6.6 6.6.9 0 1.6-.6 1.6-1.2l-.3-.8-1.7-.8-.9.9c-1.1-.4-2.4-1.6-2.9-2.8l.8-.9-.7-1.8z',trombone:'M20 11l-8.500 8.500a5 5 0 0 1-7-7L13 4a3.500 3.500 0 0 1 5 5l-8.500 8.500a2 2 0 0 1-3-3L14 7'};
 function pic(n){const N='http://www.w3.org/2000/svg',v=document.createElementNS(N,'svg'),p=document.createElementNS(N,'path');v.setAttribute('viewBox','0 0 24 24');v.setAttribute('class','i');v.setAttribute('aria-hidden','true');p.setAttribute('d',PIC[n]);v.append(p);return v}
 const ST={'à planifier':['t0','attente'],'planifiée':['t1','cal'],'faite':['t2','ok'],'annulée':['t3','non']};
+const EV={aplan:['Sans date','attente','t0'],nonconf:['À confirmer','cal','t1q'],conf:['Confirmée','ok','tc'],faite:['Faite','ok','t2'],annulee:['Annulée','non','t3']};
+const etatV=o=>o.statut==='faite'?'faite':o.statut==='annulée'?'annulee':!o.date?'aplan':o.confirmee?'conf':'nonconf';
+const tagV=(o,p)=>{const k=etatV(o),x=EV[k];return h('span',{className:'tag '+(k==='aplan'?ST[o.statut]?ST[o.statut][0]:'t0':x[2])},pic(k==='aplan'?(ST[o.statut]||ST['à planifier'])[1]:x[1]),p+' '+(k==='aplan'?o.statut:x[0].toLowerCase()))};
 const tag=(st,t)=>h('span',{className:'tag '+(ST[st]||ST['à planifier'])[0]},pic((ST[st]||ST['à planifier'])[1]),t||st);
 // Notes audio : gardées sur l'appareil (IndexedDB) jusqu'à l'envoi en ligne
 const idb=new Promise((ok,ko)=>{const r=indexedDB.open('vpg_audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('a',{keyPath:'k'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});idb.catch(()=>{});
@@ -150,7 +162,7 @@ function liste(){stopCapture();cur=null;scrollTo(0,0);
   g.replaceChildren(...ids.length?ids.map(id=>{const f=fiches[id],im=h('img',{alt:''});photo(id,im);const n=f.anomalies.filter(a=>a.niveau==='erreur'&&!a.regle).length,k=faites(f);
   const e=k&&!reste(f)?' e3':k?' e2':['v1','v2'].some(v=>f[v].statut==='planifiée')?' e1':'';
   return h('button',{className:'c'+e,onclick:()=>fiche(id)},h('div',{className:'ph'},im,k>0&&h('div',{className:'badge',title:k+' visite(s) faite(s)'},pic('ok'),e===' e2'&&k+'/2')),h('div',{},h('b',{},f.nom+' '+f.prenom),h('span',{},f.entreprise),h('span',{},f.adresse.split(',').pop().trim()),
-   h('div',{className:'tags'},h('span',{className:'tag '+(r3(f)?'t2':'t0'),title:'Règle des 3 jours'},pic(r3(f)?'ok':'attente'),'R3J'),...['v1','v2'].map((v,i)=>tag(f[v].statut,'V'+(i+1)+' '+f[v].statut)),n>0&&h('div',{className:'tag ko'},pic('alerte'),n+' à vérifier'),f.brouillon&&h('div',{className:'tag ko'},pic('texte'),'brouillon'))))}):[h('p',{},'Aucun stagiaire dans cette sélection.')])}
+   h('div',{className:'tags'},h('span',{className:'tag '+(r3(f)?'t2':'t0'),title:'Règle des 3 jours'},pic(r3(f)?'ok':'attente'),'R3J'),...['v1','v2'].map((v,i)=>tagV(f[v],'V'+(i+1))),n>0&&h('div',{className:'tag ko'},pic('alerte'),n+' à vérifier'),f.brouillon&&h('div',{className:'tag ko'},pic('texte'),'brouillon'))))}):[h('p',{},'Aucun stagiaire dans cette sélection.')])}
  dessin();const tot=v=>Object.values(fiches).filter(f=>f[v].statut==='faite').length,n=Object.keys(fiches).length;
  M.replaceChildren(h('div',{className:'bilan'},...['v1','v2'].map((v,i)=>h('div',{},'Visite '+(i+1)+' ',h('br'),h('b',{},tot(v)+'/'+n),tot(v)>1?' faites':' faite',h('div',{className:'jauge'},h('i',{style:'width:'+(n?tot(v)/n*100:0)+'%'})))),(k=>h('div',{title:'Règle des 3 jours : stagiaires ayant prévenu du démarrage'},'R3J ',h('br'),h('b',{},k+'/'+n),' prévenu'+(k>1?'s':''),h('div',{className:'jauge'},h('i',{style:'width:'+(n?k/n*100:0)+'%'}))))(Object.values(fiches).filter(r3).length)),liensUtiles(),q,h('div',{className:'filtres'},B),h('div',{className:'legende','aria-label':'Légende'},Object.keys(ST).map(x=>tag(x))),g);
  audAll().then(l=>{if(cur===null&&l.length)g.before(h('p',{className:'ano erreur'},pic('micro'),h('span',{},'Notes audio à envoyer : '+[...new Set(l.map(x=>(fiches[x.id]||{}).nom||x.id))].join(', '))))}).catch(()=>{})}
@@ -174,8 +186,9 @@ function fiche(id){stopCapture();cur=id;scrollTo(0,0);const f=fiches[id],im=h('i
 function visite(id,v,titre){const b=(ls('br_'+id)||{})[v],o={...fiches[id][v],...b};
  const C={date:h('input',{type:'date',value:o.date}),heure:champHeure(o.heure),statut:null,presents:h('input',{value:o.presents}),cr:h('textarea',{value:o.cr})};
  let statut=ST[o.statut]?o.statut:'à planifier';delete C.statut;
- const val=()=>({statut,...Object.fromEntries(Object.entries(C).map(([k,e])=>[k,e.value]))});
- const sec=h('section',{id:v}),tg=h('span',{});const peint=()=>{sec.className='bloc vis '+ST[statut][0];tg.replaceChildren(tag(statut))};
+ const cb=h('input',{type:'checkbox',checked:!!o.confirmee,onchange:()=>{lc.classList.toggle('ok',cb.checked);saisie()}}),lc=h('label',{className:'conf'+(o.confirmee?' ok':'')},cb,'RDV confirmé par l’entreprise / le tuteur');
+ const val=()=>({statut,confirmee:cb.checked,...Object.fromEntries(Object.entries(C).map(([k,e])=>[k,e.value]))});
+ const sec=h('section',{id:v}),tg=h('span',{});const peint=()=>{sec.className='bloc vis '+ST[statut][0];tg.replaceChildren(tag(statut));lc.hidden=statut!=='planifiée'};
  const radios=h('fieldset',{className:'st'},h('legend',{},'Statut'),Object.keys(ST).map(x=>h('label',{className:ST[x][0]},h('input',{type:'radio',name:'st_'+v,checked:x===statut,onchange:()=>{statut=x;peint();saisie()}}),h('span',{},pic(ST[x][1]),x))));peint();
  const note=h('small',{},b?'Brouillon non enregistré en ligne':'');
  const saisie=()=>{const x=ls('br_'+id)||{};x[v]=val();ls('br_'+id,x);fiches[id].brouillon=x;note.textContent='Brouillon non enregistré en ligne'};
@@ -234,16 +247,46 @@ function visite(id,v,titre){const b=(ls('br_'+id)||{})[v],o={...fiches[id][v],..
    r.onend=()=>{if(actif&&sec.isConnected){dit('Dictée : parlez…');setTimeout(()=>{if(actif)try{lance()}catch(e){fin()}else fin()},150)}else fin()};r.start()};
   bRec.disabled=true;bDic.replaceChildren(h('span',{className:'point'}),'Arrêter la dictée');dit('Dictée : parlez…');try{lance()}catch(e){fin()}};
  pjs();sons();bA.prepend(pic('trombone'));
- sec.append(h('h3',{},titre,tg),radios,h('div',{className:'ligne'},h('label',{},'Date',C.date),h('label',{},'Heure',C.heure)),h('label',{},'Personnes rencontrées',C.presents),h('label',{style:'margin-bottom:8px'},'Compte rendu',C.cr),
+ sec.append(h('h3',{},titre,tg),radios,lc,h('div',{className:'ligne'},h('label',{},'Date',C.date),h('label',{},'Heure',C.heure)),h('label',{},'Personnes rencontrées',C.presents),h('label',{style:'margin-bottom:8px'},'Compte rendu',C.cr),
   h('div',{className:'micro'},h('div',{className:'act'},bRec,bDic),info,h('p',{},SR?'Note audio : le son est gardé dans votre dépôt privé. Dicter : le texte s’écrit dans le compte rendu ; la voix passe par le service du navigateur (Google sur Chrome).':'Le son est gardé dans votre dépôt privé.'),A),
   h('div',{className:'act'},ok,bO,bA,inp),autres,note,h('h4',{},'Pièces jointes'),L);return sec}
+// Tableau de bord : calendrier des visites (mois sur ordinateur, liste par jour sur téléphone)
+let calM=null;
+function calendrier(m){stopCapture();cur=null;scrollTo(0,0);
+ const z=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());
+ const E=[];for(const id of Object.keys(fiches).sort())['v1','v2'].forEach((v,i)=>{const o=fiches[id][v];E.push({id,v,n:i+1,o,k:etatV(o),f:fiches[id]})});
+ const dates=E.filter(e=>e.o.date).map(e=>e.o.date).sort(),auj=new Date();
+ if(m)calM=m;if(!calM){const p=dates.find(d=>d>=iso(auj))||dates[dates.length-1];calM=p?p.slice(0,7):iso(auj).slice(0,7)}
+ const[Y,Mo]=calM.split('-').map(Number),d1=new Date(Y,Mo-1,1),nom=d1.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+ const dec=k=>{const d=new Date(Y,Mo-1+k,1);calendrier(d.getFullYear()+'-'+z(d.getMonth()+1))};
+ const aller=e=>{fiche(e.id);setTimeout(()=>{const s=document.getElementById(e.v);if(s)s.scrollIntoView({behavior:'smooth'})},150)};
+ const puce=(e,court)=>h('button',{className:'ev k-'+e.k,title:EV[e.k][0]+' – '+qui(e.f)+' ('+e.f.entreprise+')',onclick:()=>aller(e)},pic(EV[e.k][1]),h('span',{},(e.o.heure?hh(e.o.heure)+' ':'')+'V'+e.n+' '+e.f.nom.replace(/\s*\(.*\)/,'')+(!court&&e.f.entreprise?' · '+e.f.entreprise:'')));
+ const tri=(a,b)=>(a.o.heure||'99').localeCompare(b.o.heure||'99');
+ // bilan
+ const cpt=k=>E.filter(e=>e.k===k).length;
+ const bilan=h('div',{className:'legende',style:'margin:0 0 12px'},...['conf','nonconf','faite','aplan','annulee'].map(k=>h('span',{className:'tag '+(k==='aplan'?'t0':EV[k][2])},pic(EV[k][1]),EV[k][0]+' : '+cpt(k))));
+ // grille du mois (lundi en premier)
+ const g=h('div',{className:'cal'},...['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(x=>h('div',{className:'js'},x)));
+ const dep=new Date(d1);dep.setDate(1-((d1.getDay()+6)%7));
+ for(let i=0;i<42;i++){const d=new Date(dep);d.setDate(dep.getDate()+i);if(i>=35&&d.getMonth()!==Mo-1)break;const j=iso(d);
+  g.append(h('div',{className:'j'+(d.getMonth()!==Mo-1?' hors':'')+(d.getDay()%6===0?' we':'')+(j===iso(auj)?' auj':'')},h('div',{className:'n'},d.getDate()),...E.filter(e=>e.o.date===j).sort(tri).map(e=>puce(e,1))))}
+ // liste par jour (téléphone)
+ const jours=[...new Set(E.filter(e=>e.o.date&&e.o.date.startsWith(calM)).map(e=>e.o.date))].sort();
+ const ag=h('div',{className:'agenda'},jours.length?jours.map(j=>[h('h4',{},new Date(j+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})),...E.filter(e=>e.o.date===j).sort(tri).map(puce)]).flat():h('p',{},'Aucun RDV daté ce mois-ci.'));
+ // visites sans date
+ const sd=E.filter(e=>e.k==='aplan');
+ M.replaceChildren(h('div',{className:'act'},h('button',{onclick:liste},'← Tous les stagiaires')),
+  h('section',{className:'bloc'},h('h3',{},'Calendrier des RDV'),bilan,
+   h('div',{className:'calnav'},h('button',{'aria-label':'Mois précédent',onclick:()=>dec(-1)},'‹'),h('h2',{},nom),h('button',{'aria-label':'Mois suivant',onclick:()=>dec(1)},'›')),g,ag,
+   h('p',{},h('small',{},'Touchez un RDV pour ouvrir la visite. Jaune pointillé : planifiée, à confirmer. Marine : confirmée. Vert : faite.'))),
+  h('section',{className:'bloc'},h('h3',{},'Visites sans date ('+sd.length+')'),sd.length?h('div',{className:'legende'},sd.map(e=>h('button',{className:'ev',style:'width:auto;border-color:var(--trait)',onclick:()=>aller(e)},pic('attente'),h('span',{},'V'+e.n+' '+qui(e.f))))):h('p',{},'Toutes les visites ont une date.')))}
 // Liens utiles : RDV entre stagiaires (lien gardé dans le dépôt privé) et calendrier Outlook
 function agenda(){const web='https://outlook.office.com/calendar/view/week';
  if(!/Android|iPhone|iPad/i.test(navigator.userAgent))return open(web,'_blank','noopener');
  // téléphone : appli Outlook si installée, sinon Outlook web
  let parti=false;const v=()=>{if(document.hidden)parti=true};document.addEventListener('visibilitychange',v);
  location.href='ms-outlook://events';setTimeout(()=>{document.removeEventListener('visibilitychange',v);if(!parti&&!document.hidden)location.href=web},1600)}
-function liensUtiles(){return h('div',{className:'act',style:'margin:0 0 14px'},
+function liensUtiles(){return h('div',{className:'act',style:'margin:0 0 14px'},h('button',{className:'s',onclick:()=>calendrier()},pic('cal'),'Calendrier des RDV'),
  conf.rdvDoc&&/^https:\/\//.test(conf.rdvDoc)&&h('a',{className:'btn',href:conf.rdvDoc,target:'_blank',rel:'noopener'},pic('texte'),'RDV entre stagiaires'),
  h('button',{onclick:agenda},pic('cal'),'Agenda Outlook'))}
 // Ajout d'une visite à l'agenda, par l'appli installée :
@@ -272,7 +315,7 @@ function versOutlookWeb(id,v,titre,o){const r=rdvVisite(id,v,titre,o);if(!r)retu
  open('https://outlook.office.com/calendar/0/deeplink/compose?'+p.toString().replace(/\+/g,'%20'),'_blank','noopener')}
 // Export texte à coller dans un mail
 const jour=d=>d?d.split('-').reverse().join('/'):'',horo=d=>{const x=new Date(d);return x.toLocaleDateString('fr-FR')+' à '+x.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}).replace(':','H')};
-const qui=f=>f.nom+' '+f.prenom,quiR3=f=>f.nom.replace(/\s*\(\s*[ée]p(ouse|\.)[^)]*\)/i,'').trim()+' '+f.prenom,vis=(f,v,i)=>{const o=f[v];return'V'+(i+1)+' '+o.statut+(o.date?(o.statut==='faite'?' le ':' pour le ')+jour(o.date)+(o.heure?' à '+hh(o.heure):''):'')};
+const qui=f=>f.nom+' '+f.prenom,quiR3=f=>f.nom.replace(/\s*\(\s*[ée]p(ouse|\.)[^)]*\)/i,'').trim()+' '+f.prenom,vis=(f,v,i)=>{const o=f[v];return'V'+(i+1)+' '+o.statut+(o.statut==='planifiée'&&o.date?(o.confirmee?' (confirmée)':' (à confirmer)'):'')+(o.date?(o.statut==='faite'?' le ':' pour le ')+jour(o.date)+(o.heure?' à '+hh(o.heure):''):'')};
 function texteFiche(f,cr){const L=[qui(f)+' ('+f.code+')','Entreprise : '+f.entreprise,'Tuteur / tutrice : '+f.tuteur,'Adresse : '+f.adresse,'Période : '+f.periode];
  if(f.telEnt&&f.telEnt.length)L.push('Tél. entreprise : '+f.telEnt.join(' / '));if(f.tel)L.push('Tél. stagiaire : '+f.tel);
  L.push('R3J : '+(f.r3j&&f.r3j.ok?'a prévenu'+(f.r3j.date?' le '+horo(f.r3j.date):''):'pas encore prévenu'));
