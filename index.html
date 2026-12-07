@@ -243,8 +243,14 @@ function exporter(id){stopCapture();scrollTo(0,0);const t=h('textarea',{id:'txt'
  const maj=()=>{t.value=id?texteFiche(fiches[id],O.cr):texteBilan(O)};
  const opts=h('div',{className:'opts'},lib.map(([k,x])=>{const c=h('input',{type:'checkbox',checked:O[k],onchange:()=>{O[k]=c.checked;if(k==='cr'&&c.checked&&!id)O.det=opts.querySelector('[data-k=det]').checked=true;maj()}});c.dataset.k=k;return h('label',{},c,x)}));
  const bC=h('button',{className:'p',onclick:async()=>{try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}bC.replaceChildren(pic('ok'),'Copié !');etat('Texte copié : collez-le dans votre mail (Ctrl+V)');setTimeout(()=>bC.replaceChildren(pic('texte'),'Copier'),2500)}},pic('texte'),'Copier');
- maj();M.replaceChildren(h('div',{className:'act'},h('button',{onclick:()=>id?fiche(id):liste()},id?'← Retour à la fiche':'← Tous les stagiaires')),
-  h('section',{className:'bloc'},h('h3',{},id?'Export texte : '+qui(fiches[id]):'Export texte'),opts,t,h('div',{className:'act'},bC),h('p',{},h('small',{},'Le texte est modifiable avant de copier. Il contient des données personnelles : à envoyer uniquement à des destinataires concernés.'))))}
+ // Mail : adresses perso en copie (Cc), aucun destinataire principal ; le texte est aussi copié en secours
+ const bM=h('button',{className:'s',onclick:async()=>{const cc=(id?[fiches[id]]:Object.keys(fiches).sort().map(k=>fiches[k])).map(f=>(f.email||'').trim()).filter(x=>/^[^\s@,;]+@[^\s@,;]+$/.test(x));
+  if(!id&&(O.det||O.cr)&&!confirm('Le mail part en copie à toute la section GRA et contient '+(O.cr?'les comptes rendus':'le détail des stagiaires (téléphones, adresses)')+'. Continuer ?'))return;
+  try{await navigator.clipboard.writeText(t.value)}catch(e){}
+  const e=encodeURIComponent,objet=id?'Visite PE – '+qui(fiches[id]):'Visites PE GRA – point au '+new Date().toLocaleDateString('fr-FR');
+  location.href='mailto:?cc='+cc.map(e).join(',')+'&subject='+e(objet)+'&body='+e(t.value.replace(/\r?\n/g,'\r\n'));etat('Mail préparé ('+cc.length+' adresse'+(cc.length>1?'s':'')+' en Cc). Si le texte manque, collez-le : il est copié.')}},pic('mail'),'Envoyer par mail');
+maj();M.replaceChildren(h('div',{className:'act'},h('button',{onclick:()=>id?fiche(id):liste()},id?'← Retour à la fiche':'← Tous les stagiaires')),
+  h('section',{className:'bloc'},h('h3',{},id?'Export texte : '+qui(fiches[id]):'Export texte'),opts,t,h('div',{className:'act'},bC,bM),h('p',{},h('small',{},'Le texte est modifiable avant de copier. Il contient des données personnelles : à envoyer uniquement à des destinataires concernés.'))))}
 function editer(id){stopCapture();const f=fiches[id],ch=[['tel','Tél. stagiaire'],['email','Courriel'],['entreprise','Entreprise'],['tuteur','Tuteur / tutrice'],['adresse','Adresse'],['portail','Code portail']];
  const E={};const I=ch.map(([k,t])=>h('label',{},t,E[k]=h('input',{value:f[k]})));
  const te=h('textarea',{value:f.telEnt.join('\n'),style:'min-height:70px'}),li=h('textarea',{value:f.liens.map(l=>l.label+' | '+l.url).join('\n')});
