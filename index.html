@@ -29,7 +29,7 @@ header button{background:transparent;color:#fff;border-color:#ffffff66;position:
 :focus-visible{outline:3px solid var(--jaune);outline-offset:2px;box-shadow:0 0 0 2px var(--marine)}
 input,textarea,select{font:inherit;width:100%;min-width:0;min-height:46px;padding:10px;border:1.5px solid var(--trait);border-radius:10px;background:#fff;color:var(--encre)}
 textarea{min-height:170px;resize:vertical}label{display:block;margin:0 0 12px;font-size:.9rem;color:var(--doux)}label>*{color:var(--encre);font-size:1rem;margin-top:4px}
-.bilan{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.bilan>div{background:var(--marine);color:#fff;border-radius:12px;padding:12px 16px}.bilan b{font-size:1.5rem;color:var(--vert)}.jauge{height:8px;border-radius:8px;background:#ffffff33;margin-top:6px;overflow:hidden}.jauge i{display:block;height:100%;background:var(--vert)}
+.bilan{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}.bilan>div{background:var(--marine);color:#fff;border-radius:12px;padding:12px 16px}.bilan b{font-size:1.5rem;color:var(--vert)}.jauge{height:8px;border-radius:8px;background:#ffffff33;margin-top:6px;overflow:hidden}.jauge i{display:block;height:100%;background:var(--vert)}
 .filtres{display:flex;gap:8px;margin:12px 0 0;flex-wrap:wrap}.filtres button[aria-pressed=true]{background:var(--marine);border-color:var(--marine);color:#fff}
 .legende{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
 .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;margin-top:14px}
@@ -54,11 +54,12 @@ dl{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;margin:0}dt{color:v
 .pj{display:flex;gap:8px;align-items:center;border-top:1px solid var(--trait);padding:8px 0;flex-wrap:wrap}.pj>span{flex:1;min-width:130px;overflow-wrap:anywhere}.pj audio{width:100%;height:44px}
 .micro{background:var(--fond);border-radius:10px;padding:12px;margin:0 0 12px}.micro .act{margin:0}.micro .act button{flex:1 1 150px}.micro p{margin:8px 0 0;font-size:.85rem;color:var(--doux)}.micro .ec{color:var(--marine);font-weight:600}
 .point{width:12px;height:12px;border-radius:50%;background:#d3152f;animation:b 1s infinite alternate;flex:none}@keyframes b{to{opacity:.25}}@media(prefers-reduced-motion:reduce){.point{animation:none}}
+.r3j{display:flex;gap:14px;align-items:center;margin:14px 0 0;padding:14px 16px;border-radius:14px;border:2px dashed #9e9d9b;background:#fff;cursor:pointer;color:var(--encre);font-size:1rem}.r3j.ok{border:2px solid var(--vert);background:var(--vertf)}.r3j input{width:30px;height:30px;min-height:0;flex:none;margin:0;accent-color:#00a873}.r3j b{display:block;font-weight:800}.r3j small{color:var(--doux)}
 h4{margin:16px 0 4px;font-size:1rem}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 #etat{position:sticky;bottom:0;z-index:6;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--marine);color:#fff;border-top:3px solid var(--vert)}#etat.ko{background:var(--jaune);color:var(--marine);border-color:var(--marine);font-weight:600}
 @media(max-width:760px){.deux{grid-template-columns:1fr}dl{grid-template-columns:1fr;gap:0}dt{font-size:.85rem}dd{margin-bottom:10px}
 header{padding-left:12px;padding-right:12px;gap:8px}header img{height:32px}h1{font-size:.95rem;padding-left:9px}header button{width:46px;padding:0}header button span{display:none}header:before{width:110px}header:after{top:14px;right:8px;width:14px;height:14px}
-main{padding-left:12px;padding-right:12px;padding-top:12px}.bloc{padding:14px}.tete{gap:14px;align-items:flex-start;flex-wrap:wrap}.tete img{width:84px;height:84px}h2{font-size:1.2rem}.tete .act{flex-basis:100%;width:100%}.act .btn,.act button{flex:1 1 140px}.bilan>div{padding:10px 12px}.filtres button{flex:1;padding:8px 6px}.pj button{flex:1}}
+main{padding-left:12px;padding-right:12px;padding-top:12px}.bloc{padding:14px}.tete{gap:14px;align-items:flex-start;flex-wrap:wrap}.tete img{width:84px;height:84px}h2{font-size:1.2rem}.tete .act{flex-basis:100%;width:100%}.act .btn,.act button{flex:1 1 140px}.bilan{gap:8px}.bilan>div{padding:10px;font-size:.85rem}.bilan b{font-size:1.25rem}.filtres button{flex:1;padding:8px 6px}.pj button{flex:1}}
 @media print{header,.act,#etat,.nop,.micro{display:none!important}.bloc{break-inside:avoid;border:0;padding:0}.tete{color:#000}}
 </style></head><body>
 <header><img src="logo-afpar-blanc.svg" alt="AFPAR"><h1>Visite <b>PE GRA</b></h1><button id="bMaj" aria-label="Actualiser" hidden><span>Actualiser</span></button><button id="bExp" aria-label="Sauvegarde JSON" hidden><span>Sauvegarde JSON</span></button><button id="bOut" aria-label="Se déconnecter" hidden><span>Se déconnecter</span></button></header>
@@ -129,21 +130,30 @@ function liste(){stopCapture();cur=null;scrollTo(0,0);
  const g=h('div',{className:'grille'}),q=h('input',{type:'search',value:filtre,placeholder:'Nom, entreprise, ville…','aria-label':'Rechercher',oninput:()=>{filtre=q.value;dessin()}});
  const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
  const faites=f=>['v1','v2'].filter(v=>f[v].statut==='faite').length,reste=f=>['v1','v2'].some(v=>f[v].statut!=='faite'&&f[v].statut!=='annulée');
- const B=[['tous','Tous'],['reste','À faire'],['faites','Visités']].map(([k,t])=>h('button',{onclick:()=>{vue=k;dessin()}},t));
- function dessin(){['tous','reste','faites'].forEach((k,i)=>B[i].setAttribute('aria-pressed',vue===k));
-  const ids=Object.keys(fiches).sort().filter(id=>{const f=fiches[id];return(vue==='tous'||(vue==='reste'?reste(f):faites(f)>0))&&norm([f.nom,f.prenom,f.entreprise,f.adresse,f.tuteur].join(' ')).includes(norm(filtre))});
+ const r3=f=>!!(f.r3j&&f.r3j.ok);
+ const B=[['tous','Tous'],['reste','À faire'],['faites','Visités'],['r3j','Sans R3J']].map(([k,t])=>h('button',{onclick:()=>{vue=k;dessin()}},t));
+ function dessin(){['tous','reste','faites','r3j'].forEach((k,i)=>B[i].setAttribute('aria-pressed',vue===k));
+  const ids=Object.keys(fiches).sort().filter(id=>{const f=fiches[id];return(vue==='tous'||(vue==='reste'?reste(f):vue==='r3j'?!r3(f):faites(f)>0))&&norm([f.nom,f.prenom,f.entreprise,f.adresse,f.tuteur].join(' ')).includes(norm(filtre))});
   g.replaceChildren(...ids.length?ids.map(id=>{const f=fiches[id],im=h('img',{alt:''});photo(id,im);const n=f.anomalies.filter(a=>a.niveau==='erreur'&&!a.regle).length,k=faites(f);
   const e=k&&!reste(f)?' e3':k?' e2':['v1','v2'].some(v=>f[v].statut==='planifiée')?' e1':'';
   return h('button',{className:'c'+e,onclick:()=>fiche(id)},h('div',{className:'ph'},im,k>0&&h('div',{className:'badge',title:k+' visite(s) faite(s)'},pic('ok'),e===' e2'&&k+'/2')),h('div',{},h('b',{},f.nom+' '+f.prenom),h('span',{},f.entreprise),h('span',{},f.adresse.split(',').pop().trim()),
-   h('div',{className:'tags'},...['v1','v2'].map((v,i)=>tag(f[v].statut,'V'+(i+1)+' '+f[v].statut)),n>0&&h('div',{className:'tag ko'},pic('alerte'),n+' à vérifier'),f.brouillon&&h('div',{className:'tag ko'},pic('texte'),'brouillon'))))}):[h('p',{},'Aucun stagiaire dans cette sélection.')])}
+   h('div',{className:'tags'},h('span',{className:'tag '+(r3(f)?'t2':'t0'),title:'Règle des 3 jours'},pic(r3(f)?'ok':'attente'),'R3J'),...['v1','v2'].map((v,i)=>tag(f[v].statut,'V'+(i+1)+' '+f[v].statut)),n>0&&h('div',{className:'tag ko'},pic('alerte'),n+' à vérifier'),f.brouillon&&h('div',{className:'tag ko'},pic('texte'),'brouillon'))))}):[h('p',{},'Aucun stagiaire dans cette sélection.')])}
  dessin();const tot=v=>Object.values(fiches).filter(f=>f[v].statut==='faite').length,n=Object.keys(fiches).length;
- M.replaceChildren(h('div',{className:'bilan'},...['v1','v2'].map((v,i)=>h('div',{},'Visite '+(i+1)+' ',h('br'),h('b',{},tot(v)+'/'+n),tot(v)>1?' faites':' faite',h('div',{className:'jauge'},h('i',{style:'width:'+(n?tot(v)/n*100:0)+'%'}))))),q,h('div',{className:'filtres'},B),h('div',{className:'legende','aria-label':'Légende'},Object.keys(ST).map(x=>tag(x))),g);
+ M.replaceChildren(h('div',{className:'bilan'},...['v1','v2'].map((v,i)=>h('div',{},'Visite '+(i+1)+' ',h('br'),h('b',{},tot(v)+'/'+n),tot(v)>1?' faites':' faite',h('div',{className:'jauge'},h('i',{style:'width:'+(n?tot(v)/n*100:0)+'%'})))),(k=>h('div',{title:'Règle des 3 jours : stagiaires ayant prévenu du démarrage'},'R3J ',h('br'),h('b',{},k+'/'+n),' prévenu'+(k>1?'s':''),h('div',{className:'jauge'},h('i',{style:'width:'+(n?k/n*100:0)+'%'}))))(Object.values(fiches).filter(r3).length)),q,h('div',{className:'filtres'},B),h('div',{className:'legende','aria-label':'Légende'},Object.keys(ST).map(x=>tag(x))),g);
  audAll().then(l=>{if(cur===null&&l.length)g.before(h('p',{className:'ano erreur'},pic('micro'),h('span',{},'Notes audio à envoyer : '+[...new Set(l.map(x=>(fiches[x.id]||{}).nom||x.id))].join(', '))))}).catch(()=>{})}
+// R3J : règle des 3 jours, le stagiaire a prévenu du démarrage de son stage
+function r3jBloc(id){const f=fiches[id],o=f.r3j||{},quand=h('small',{});
+ const lab=h('label',{className:'r3j'+(o.ok?' ok':'')});
+ const montre=x=>{lab.classList.toggle('ok',!!x.ok);quand.textContent=x.ok&&x.date?'Coché le '+new Date(x.date).toLocaleDateString('fr-FR')+' à '+new Date(x.date).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'À cocher quand le stagiaire a prévenu qu’il a démarré son stage'};
+ const c=h('input',{type:'checkbox',checked:!!o.ok,onchange:async()=>{const v={ok:c.checked,date:c.checked?new Date().toISOString():''};
+  if(await essai(c,()=>enreg(id,x=>{x.r3j=v},'R3J')))montre(v);else c.checked=!v.ok}});
+ montre(o);lab.append(c,h('span',{},h('b',{},'R3J · Règle des 3 jours'),'A prévenu du démarrage de son stage',h('br'),quand));return lab}
 function fiche(id){stopCapture();cur=id;scrollTo(0,0);const f=fiches[id],im=h('img',{alt:'Photo de '+f.prenom+' '+f.nom});photo(id,im);
  const lien=(p,t,u)=>h('a',{className:'btn',href:u,target:u.startsWith('https')?'_blank':'',rel:'noopener'},pic(p),t);
  const bEd=h('button',{className:'nop',onclick:()=>editer(id)},'Modifier les coordonnées');
  M.replaceChildren(h('div',{className:'act'},h('button',{onclick:liste},'← Tous les stagiaires'),...['v1','v2'].map((v,i)=>h('button',{className:'s',onclick:()=>$('#'+v).scrollIntoView({behavior:'smooth'})},pic(ST[fiches[id][v].statut]?ST[fiches[id][v].statut][1]:'attente'),'Visite '+(i+1))),h('button',{onclick:()=>print()},'Imprimer / PDF')),
  h('section',{className:'bloc tete'},im,h('div',{},h('h2',{},f.civ+' '+f.nom+' '+f.prenom),h('div',{},f.code),h('div',{className:'act'},f.tel&&lien('tel',f.tel,tl(f.tel)),f.email&&lien('mail',f.email,'mailto:'+f.email)))),
+ r3jBloc(id),
  h('section',{className:'bloc'},h('h3',{},'Entreprise'),h('dl',{},...[['Entreprise',f.entreprise],['Tuteur / tutrice',f.tuteur],['Adresse',f.adresse],['Code portail',f.portail||'néant'],['Période',f.periode],['Convention du',f.csDate],['Réponse au mail',f.mailDate||'aucune']].flatMap(([a,b])=>[h('dt',{},a),h('dd',{},b)])),
   h('div',{className:'act'},f.telEnt.map(t=>lien('tel',t,tl(t))),f.liens.map(l=>lien('lieu',l.label,sur(l.url)))),h('div',{className:'act'},bEd)),
  f.anomalies.length&&h('section',{className:'bloc nop'},h('h3',{},'Points à vérifier (cocher une fois réglé)'),f.anomalies.map(a=>{const d=h('label',{className:'ano '+a.niveau+(a.regle?' fait':'')});const c=h('input',{type:'checkbox',checked:a.regle,onchange:async()=>{const v=c.checked;if(await essai(c,()=>enreg(id,x=>{const t=x.anomalies.find(y=>y.texte===a.texte);if(t)t.regle=v},'Vérification'))){a.regle=v;d.classList.toggle('fait',v)}else c.checked=!v}});d.append(c,h('span',{},a.texte));return d})),
