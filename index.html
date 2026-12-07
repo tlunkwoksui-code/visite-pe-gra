@@ -186,13 +186,18 @@ function fiche(id){stopCapture();cur=id;scrollTo(0,0);const f=fiches[id],im=h('i
 function visite(id,v,titre){const b=(ls('br_'+id)||{})[v],o={...fiches[id][v],...b};
  const C={date:h('input',{type:'date',value:o.date}),heure:champHeure(o.heure),statut:null,presents:h('input',{value:o.presents}),cr:h('textarea',{value:o.cr})};
  let statut=ST[o.statut]?o.statut:'à planifier';delete C.statut;
- const cb=h('input',{type:'checkbox',checked:!!o.confirmee,onchange:()=>{lc.classList.toggle('ok',cb.checked);saisie()}}),lc=h('label',{className:'conf'+(o.confirmee?' ok':'')},cb,'RDV confirmé par l’entreprise / le tuteur');
+ const cb=h('input',{type:'checkbox',checked:!!o.confirmee,onchange:()=>{lc.classList.toggle('ok',cb.checked);saisie();auto()}}),lc=h('label',{className:'conf'+(o.confirmee?' ok':'')},cb,'RDV confirmé par l’entreprise / le tuteur');
  const val=()=>({statut,confirmee:cb.checked,...Object.fromEntries(Object.entries(C).map(([k,e])=>[k,e.value]))});
  const sec=h('section',{id:v}),tg=h('span',{});const peint=()=>{sec.className='bloc vis '+ST[statut][0];tg.replaceChildren(tag(statut));lc.hidden=statut!=='planifiée'};
- const radios=h('fieldset',{className:'st'},h('legend',{},'Statut'),Object.keys(ST).map(x=>h('label',{className:ST[x][0]},h('input',{type:'radio',name:'st_'+v,checked:x===statut,onchange:()=>{statut=x;peint();saisie()}}),h('span',{},pic(ST[x][1]),x))));peint();
+ const radios=h('fieldset',{className:'st'},h('legend',{},'Statut'),Object.keys(ST).map(x=>h('label',{className:ST[x][0]},h('input',{type:'radio',name:'st_'+v,checked:x===statut,onchange:()=>{statut=x;peint();saisie();auto()}}),h('span',{},pic(ST[x][1]),x))));peint();
  const note=h('small',{},b?'Brouillon non enregistré en ligne':'');
  const saisie=()=>{const x=ls('br_'+id)||{};x[v]=val();ls('br_'+id,x);fiches[id].brouillon=x;note.textContent='Brouillon non enregistré en ligne'};
  for(const e of Object.values(C))e.oninput=saisie;
+ // Planning (statut, confirmation, date, heure) enregistré tout de suite, sans « Enregistrer »
+ let tAuto;const auto=()=>{clearTimeout(tAuto);tAuto=setTimeout(async()=>{const x=val(),env={statut:x.statut,confirmee:x.confirmee,date:x.date,heure:x.heure};
+  if(await essai(radios,()=>enreg(id,y=>Object.assign(y[v],env),titre+' (planning)'))){const b=ls('br_'+id)||{},o=fiches[id][v],c=val();
+   if(b[v]&&Object.keys(c).every(k=>String(c[k]??'')===String(o[k]??''))){delete b[v];if(Object.keys(b).length){ls('br_'+id,b);fiches[id].brouillon=b}else{localStorage.removeItem(K+'br_'+id);delete fiches[id].brouillon}note.textContent=''}}},600)};
+ C.date.addEventListener('change',auto);C.heure.addEventListener('change',auto);
  const bO=h('button',{type:'button',onclick:()=>versAgenda(id,v,titre,val())},pic('cal'),'Ajouter à l’agenda');
  const autres=h('details',{className:'nop'},h('summary',{},'Autres façons d’ajouter à l’agenda'),h('div',{className:'act',style:'margin-top:4px'},/Android/i.test(navigator.userAgent)&&h('button',{type:'button',onclick:()=>agendaAndroid(id,v,titre,val())},pic('cal'),'Agenda du téléphone'),h('button',{type:'button',onclick:()=>versOutlookWeb(id,v,titre,val())},pic('cal'),'Outlook web')));
  const ok=h('button',{className:'p',onclick:()=>essai(ok,async()=>{const env=val();await enreg(id,x=>Object.assign(x[v],env),titre);
