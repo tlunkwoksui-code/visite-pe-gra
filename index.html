@@ -235,7 +235,7 @@ function texteBilan(o){const F=Object.keys(fiches).sort().map(k=>fiches[k]),n=F.
  if(o.r3j){L.push('','R3J (règle des 3 jours) : '+ok.length+'/'+n+' stagiaire'+(ok.length>1?'s ont':' a')+' prévenu du démarrage du stage');
   if(ok.length)L.push('Ont prévenu :',...ok.map(f=>'- '+quiR3(f)+' ('+f.entreprise+')'));
   const no=F.filter(f=>!(f.r3j&&f.r3j.ok));if(no.length)L.push(...ok.length?['','','-----------------------------']:[],'Pas encore prévenu :',...no.map(f=>'- '+quiR3(f)+' ('+f.entreprise+')'))}
- if(o.vis){L.push('','Visites :');['v1','v2'].forEach((v,i)=>L.push('Visite '+(i+1)+' : '+F.filter(f=>f[v].statut==='faite').length+'/'+n+' faites'));L.push(...F.map(f=>'- '+qui(f)+' – '+f.entreprise+' : '+vis(f,'v1',0)+' ; '+vis(f,'v2',1)))}
+ if(o.vis){L.push('','Visites :');['v1','v2'].forEach((v,i)=>L.push('Visite '+(i+1)+' : '+F.filter(f=>f[v].statut==='faite').length+'/'+n+' faites'));L.push(...F.map(f=>'- '+quiR3(f)+' – '+f.entreprise+' : '+vis(f,'v1',0)+' ; '+vis(f,'v2',1)))}
  if(o.det)F.forEach(f=>L.push('','————————————',texteFiche(f,o.cr)));
  return L.join('\n')}
 function exporter(id){stopCapture();scrollTo(0,0);const t=h('textarea',{id:'txt',spellcheck:false,'aria-label':'Texte à copier'});
