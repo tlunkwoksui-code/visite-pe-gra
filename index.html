@@ -247,7 +247,10 @@ function visite(id,v,titre){const b=(ls('br_'+id)||{})[v],o={...fiches[id][v],..
   if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{mr.addEventListener('stop',()=>w.release());if(mr.state==='inactive')w.release()}).catch(()=>{})};
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;bDic.hidden=!SR;
  bDic.onclick=()=>{if(capture)return stopCapture();let actif=true,r;
-  const ajoute=t=>{const a=C.cr,d=a.value;a.value=d+(d&&!/\s$/.test(d)?' ':'')+t.trim();a.scrollTop=a.scrollHeight;saisie()};
+  const ajoute=t=>{const a=C.cr;let d=a.value,[x,au]=ponctue(t);if(!x)return;
+   if(/^ ?[,;:?!…]/.test(x)&&a._auto&&/\.$/.test(d))d=d.slice(0,-1); // « virgule » après une pause : remplace le point automatique
+   if(!d.trim()||/([.?!…]\s*|\n)$/.test(d))x=x.replace(/^([«\s ]*)(\p{Ll})/u,(m,p,c)=>p+c.toUpperCase());
+   a.value=d+(d&&!/\s$/.test(d)&&!/^[,.… \n]/.test(x)?' ':'')+x;a._auto=au;a.scrollTop=a.scrollHeight;saisie()};
   const moi={stop:()=>{actif=false;try{r.stop()}catch(e){}}};capture=moi;
   const fin=()=>{actif=false;if(capture===moi)capture=null;repos()};
   // une phrase à la fois, relancée automatiquement : évite les doublons de Chrome Android
@@ -258,8 +261,22 @@ function visite(id,v,titre){const b=(ls('br_'+id)||{})[v],o={...fiches[id][v],..
   bRec.disabled=true;bDic.replaceChildren(h('span',{className:'point'}),'Arrêter la dictée');dit('Dictée : parlez…');try{lance()}catch(e){fin()}};
  pjs();sons();bA.prepend(pic('trombone'));
  sec.append(h('h3',{},titre,tg),radios,lc,h('div',{className:'ligne'},h('label',{},'Date',C.date),h('label',{},'Heure',C.heure)),h('label',{},'Personnes rencontrées',C.presents),h('label',{style:'margin-bottom:8px'},'Compte rendu',C.cr),
-  h('div',{className:'micro'},h('div',{className:'act'},bRec,bDic),info,h('p',{},SR?'Note audio : le son est gardé dans votre dépôt privé. Dicter : le texte s’écrit dans le compte rendu ; la voix passe par le service du navigateur (Google sur Chrome).':'Le son est gardé dans votre dépôt privé.'),A),
+  h('div',{className:'micro'},h('div',{className:'act'},bRec,bDic),info,h('p',{},SR?'Note audio : le son est gardé dans votre dépôt privé. Dicter : le texte s’écrit dans le compte rendu, ponctué automatiquement ; on peut aussi dire « virgule », « point », « deux points », « point d’interrogation », « à la ligne ». La voix passe par le service du navigateur (Google sur Chrome).':'Le son est gardé dans votre dépôt privé.'),A),
   h('div',{className:'act'},ok,bO,bA,inp),autres,note,h('h4',{},'Pièces jointes'),L);return sec}
+// Dictée : ponctuation automatique (point en fin de phrase, ? pour les questions, majuscules) + commandes vocales
+const NB=' ';
+function ponctue(t){let s=' '+String(t).trim().replace(/\s+/g,' ')+' ';
+ const m=(re,v)=>{s=s.replace(new RegExp('(^|\\s)(?:'+re+')(?=\\s|$)','gi'),'$1'+v+' ')};
+ m('nouveau paragraphe|nouvel alinéa','\n\n');m('retour à la ligne|à la ligne|nouvelle ligne','\n');
+ m('points? d[\'’ ]?interrogation','?');m('points? d[\'’ ]?exclamation','!');m('points de suspension','…');
+ m('point[- ]virgule',';');m('deux[- ]points',':');m('virgule',',');m('point final','.');
+ m('ouvre[zr]? les guillemets','«');m('ferme[zr]? les guillemets','»');
+ s=s.replace(/(^|\s)point(?=\s*(\n|$))/gi,'$1.');
+ s=s.replace(/[  ]*([,.…])/g,'$1').replace(/[  ]*([;:?!»])/g,NB+'$1').replace(/«[  ]*/g,'«'+NB)
+  .replace(/([,.…;:?!»])(?=\p{L})/gu,'$1 ').replace(/[  ]*\n[  ]*/g,'\n').replace(/ {2,}/g,' ').replace(/^ +| +$/g,'');
+ if(!s.replace(/[\s ]/g,''))return['',0];
+ let au=0;if(!/[.?!…,;:»\n]$/.test(s)){const q=/(^|[.?!…\n]\s*)(est-ce qu|pourquoi|combien|quel|quelle|quels|quelles|qu['’]est-ce|où)[^.?!…\n]*$/i.test(s);s+=q?NB+'?':'.';au=1}
+ return[s.replace(/([.?!…][  ]+|\n)(\p{Ll})/gu,(x,a,b)=>a+b.toUpperCase()),au]}
 // Tableau de bord : calendrier des visites (mois sur ordinateur, liste par jour sur téléphone)
 let calS=null; // lundi de la semaine affichée (AAAA-MM-JJ)
 function calendrier(lundi){stopCapture();cur=null;scrollTo(0,0);
