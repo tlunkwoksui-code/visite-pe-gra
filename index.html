@@ -76,14 +76,21 @@ h4{margin:16px 0 4px;font-size:1rem}summary{min-height:44px;display:flex;align-i
 @media(max-width:760px){.deux{grid-template-columns:1fr}dl{grid-template-columns:1fr;gap:0}dt{font-size:.85rem}dd{margin-bottom:10px}
 header{padding-left:12px;padding-right:12px;gap:8px}header img{height:32px}h1{font-size:.95rem;padding-left:9px}header button{width:46px;padding:0}header button span{display:none}header:before{width:110px}header:after{top:14px;right:8px;width:14px;height:14px}
 main{padding-left:12px;padding-right:12px;padding-top:12px}.bloc{padding:14px}.tete{gap:14px;align-items:flex-start;flex-wrap:wrap}.tete img{width:105px;height:140px}h2{font-size:1.2rem}.tete .act{flex-basis:100%;width:100%}.act .btn,.act button{flex:1 1 140px}.bilan{gap:8px}.bilan>div{padding:10px;font-size:.85rem}.bilan b{font-size:1.25rem}.filtres button{flex:1;padding:8px 6px}.pj button{flex:1}}
-@media print{header,.act,#etat,.nop,.micro{display:none!important}.bloc{break-inside:avoid;border:0;padding:0}.tete{color:#000}}
+main:has(.flot){padding-bottom:84px}
+.flot{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;box-shadow:0 4px 14px rgba(0,0,0,.28);border-radius:999px;padding:12px 18px}
+@media print{header,.act,#etat,.nop,.micro,.flot{display:none!important}.bloc{break-inside:avoid;border:0;padding:0}.tete{color:#000}}
 </style></head><body>
 <header><a id="lAcc" href="./" title="Accueil"><img src="logo-afpar-blanc.svg" alt="AFPAR – accueil"></a><h1>Visite <b>PE GRA</b></h1><button id="bMaj" aria-label="Actualiser" hidden><span>Actualiser</span></button><button id="bTxt" aria-label="Export texte" hidden><span>Export texte</span></button><button id="bExp" aria-label="Sauvegarde JSON" hidden><span>Sauvegarde JSON</span></button><button id="bOut" aria-label="Se déconnecter" hidden><span>Se déconnecter</span></button></header>
 <main id="m"></main><div id="etat" role="status" hidden></div>
 <script>
 'use strict';
 const REPO='tlunkwoksui-code/visite-pe-gra-data',API='https://api.github.com/repos/'+REPO+'/contents/';
-const K='vpg_',$=s=>document.querySelector(s),M=$('#m');
+// APK : téléchargements (PJ, .ics, sauvegarde) ouverts par Android ; dictée par la reconnaissance vocale du téléphone
+if(window.VisiteNative){const B=new Map(),cu=URL.createObjectURL.bind(URL);URL.createObjectURL=b=>{const u=cu(b);if(b instanceof Blob)B.set(u,b);return u};
+ const ck=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){const b=this.download&&B.get(this.href);if(!b)return ck.call(this);const r=new FileReader();r.onload=()=>VisiteNative.fichier(this.download,b.type||'application/octet-stream',String(r.result).split(',')[1]);r.readAsDataURL(b)};
+ window.SpeechRecognition=class{constructor(){this.lang='fr-FR'}start(){window.__sr=this;VisiteNative.dicter(this.lang)}stop(){VisiteNative.stopDictee()}abort(){this.stop()}};
+ window.__srEv=(k,t,f,err)=>{const r=window.__sr;if(!r)return;if(k==='result'){const x=[{transcript:t}];x.isFinal=f;r.onresult&&r.onresult({results:[x]})}else if(k==='error')r.onerror&&r.onerror({error:err});else if(k==='end'){window.__sr=null;r.onend&&r.onend()}}}
+const MAIL_A='t.lunkwoksui@afpar.com',K='vpg_',$=s=>document.querySelector(s),M=$('#m');
 let conf={},tok=localStorage.getItem(K+'tok')||'',fiches={},shas={},photos={},cur=null;
 const ls=(k,v)=>v===undefined?JSON.parse(localStorage.getItem(K+k)||'null'):localStorage.setItem(K+k,JSON.stringify(v));
 // Création d'éléments sans innerHTML : aucune donnée n'est interprétée comme du HTML
@@ -181,7 +188,7 @@ function r3jBloc(id){const f=fiches[id],o=f.r3j||{},quand=h('small',{});
 function fiche(id){stopCapture();cur=id;scrollTo(0,0);const f=fiches[id],im=h('img',{alt:'Photo de '+f.prenom+' '+f.nom});photo(id,im);
  const lien=(p,t,u)=>h('a',{className:'btn',href:u,target:u.startsWith('https')?'_blank':'',rel:'noopener'},pic(p),t);
  const bEd=h('button',{className:'nop',onclick:()=>editer(id)},'Modifier les coordonnées');
- M.replaceChildren(h('div',{className:'act'},h('button',{onclick:liste},'← Tous les stagiaires'),...['v1','v2'].map((v,i)=>h('button',{className:'s',onclick:()=>$('#'+v).scrollIntoView({behavior:'smooth'})},pic(ST[fiches[id][v].statut]?ST[fiches[id][v].statut][1]:'attente'),'Visite '+(i+1))),h('button',{onclick:()=>exporter(id)},pic('texte'),'Export texte'),h('button',{onclick:()=>print()},'Imprimer / PDF')),
+ M.replaceChildren(h('button',{className:'p flot',title:'Agenda des RDV',onclick:()=>calendrier()},pic('cal'),'Agenda des RDV'),h('div',{className:'act'},h('button',{onclick:liste},'← Tous les stagiaires'),...['v1','v2'].map((v,i)=>h('button',{className:'s',onclick:()=>$('#'+v).scrollIntoView({behavior:'smooth'})},pic(ST[fiches[id][v].statut]?ST[fiches[id][v].statut][1]:'attente'),'Visite '+(i+1))),h('button',{onclick:()=>exporter(id)},pic('texte'),'Export texte'),h('button',{onclick:()=>print()},'Imprimer / PDF')),
  h('section',{className:'bloc tete'},im,h('div',{},h('h2',{},f.civ+' '+f.nom+' '+f.prenom),h('div',{},f.code),h('div',{className:'act'},f.tel&&lien('tel',f.tel,tl(f.tel)),f.tel&&lien('sms','SMS','sms:'+tl(f.tel).slice(4)),wa(f.telWa||f.tel)&&lien('whatsapp','WhatsApp'+(f.telWa?' ('+f.telWa+')':''),wa(f.telWa||f.tel)),f.email&&lien('mail',f.email,'mailto:'+f.email)))),
  r3jBloc(id),
  h('section',{className:'bloc'},h('h3',{},'Entreprise'),h('dl',{},...[['Entreprise',f.entreprise],['Tuteur / tutrice',f.tuteur],['Adresse',f.adresse],['Code portail',f.portail||'néant'],['Période',f.periode],['Convention du',f.csDate],['Réponse au mail',f.mailDate||'aucune']].flatMap(([a,b])=>[h('dt',{},a),h('dd',{},b)])),
@@ -372,12 +379,11 @@ function exporter(id){stopCapture();scrollTo(0,0);const t=h('textarea',{id:'txt'
  const maj=()=>{t.value=id?texteFiche(fiches[id],O.cr):texteBilan(O)};
  const opts=h('div',{className:'opts'},lib.map(([k,x])=>{const c=h('input',{type:'checkbox',checked:O[k],onchange:()=>{O[k]=c.checked;if(k==='cr'&&c.checked&&!id)O.det=opts.querySelector('[data-k=det]').checked=true;maj()}});c.dataset.k=k;return h('label',{},c,x)}));
  const bC=h('button',{className:'p',onclick:async()=>{try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}bC.replaceChildren(pic('ok'),'Copié !');etat('Texte copié : collez-le dans votre mail (Ctrl+V)');setTimeout(()=>bC.replaceChildren(pic('texte'),'Copier'),2500)}},pic('texte'),'Copier');
- // Mail : adresses perso en copie (Cc), aucun destinataire principal ; le texte est aussi copié en secours
- const bM=h('button',{className:'s',onclick:async()=>{const cc=(id?[fiches[id]]:Object.keys(fiches).sort().map(k=>fiches[k])).map(f=>(f.mailAfpar||f.email||'').trim()).filter(x=>/^[^\s@,;]+@[^\s@,;]+$/.test(x));
-  if(!id&&(O.det||O.cr)&&!confirm('Le mail part en copie à toute la section GRA et contient '+(O.cr?'les comptes rendus':'le détail des stagiaires (téléphones, adresses)')+'. Continuer ?'))return;
+ // Mail : uniquement au formateur (t.lunkwoksui@afpar.com), jamais aux stagiaires ; le texte est aussi copié en secours
+ const bM=h('button',{className:'s',onclick:async()=>{const a=MAIL_A;
   try{await navigator.clipboard.writeText(t.value)}catch(e){}
   const e=encodeURIComponent,objet=id?'Visite PE – '+qui(fiches[id]):(O.vis?'Visites PE GRA':'R3J GRA')+' – point au '+new Date().toLocaleDateString('fr-FR');
-  location.href='mailto:'+e(conf.mailA||'')+'?cc='+cc.map(e).join(';')+'&subject='+e(objet)+'&body='+e(t.value.replace(/\r?\n/g,'\r\n'));etat('Mail préparé ('+cc.length+' adresse'+(cc.length>1?'s':'')+' en Cc). Si le texte manque, collez-le : il est copié.')}},pic('mail'),'Envoyer par mail');
+  location.href='mailto:'+e(a)+'?subject='+e(objet)+'&body='+e(t.value.replace(/\r?\n/g,'\r\n'));etat('Mail préparé pour '+a+'. Si le texte manque, collez-le : il est copié.')}},pic('mail'),'Envoyer par mail');
 maj();M.replaceChildren(h('div',{className:'act'},h('button',{onclick:()=>id?fiche(id):liste()},id?'← Retour à la fiche':'← Tous les stagiaires')),
   h('section',{className:'bloc'},h('h3',{},id?'Export texte : '+qui(fiches[id]):'Export texte'),opts,t,h('div',{className:'act'},bC,bM),h('p',{},h('small',{},'Le texte est modifiable avant de copier. Il contient des données personnelles : à envoyer uniquement à des destinataires concernés.'))))}
 function editer(id){stopCapture();const f=fiches[id],ch=[['tel','Tél. stagiaire (appel, SMS)'],['telWa','Tél. WhatsApp, si différent'],['email','Courriel perso'],['mailAfpar','Courriel AFPAR'],['entreprise','Entreprise'],['tuteur','Tuteur / tutrice'],['adresse','Adresse'],['portail','Code portail']];
